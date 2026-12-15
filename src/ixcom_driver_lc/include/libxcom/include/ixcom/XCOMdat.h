@@ -173,7 +173,9 @@ enum XComMessageID {
     XCOM_MSGID_EXTSTREAM            = 0x97,    /**< External sensor raw data stream */
     XCOM_MSGID_EXTHEIGHT            = 0x98,    /**< External height */
     XCOM_MSGID_EXTHEADING           = 0x9B,    /**< External heading */
-    XCOM_MSGID_EXTMAGNETOMETER      = 0x9C,    /**< External megnetometer */
+    XCOM_MSGID_EXTMAGNETOMETER      = 0x9C,    /**< External magnetometer */
+    XCOM_MSGID_EXTAIRSPEED          = 0x9E,    /**< External airspeed */
+    XCOM_MSGID_EXTVEHICLESPEED      = 0x9F,    /**< External vehicle speed */
     XCOM_MSGID_SYNCCOUNTER          = 0x99,    /**< External synchronization counter value and timestamp */
     XCOM_MSGID_ODOLEVERARM          = 0x96,    /**< Odometer lever arm estimates */
     XCOM_MSGID_FPGARAW              = 0x32,    /**< FPGA raw data stream */
@@ -191,6 +193,16 @@ enum XComMessageID {
     XCOM_MSGID_IPVAS                = 0xD2,    /**< Inertial data, position, velocity and status information */
     XCOM_MSGID_POSAVE               = 0xD4,    /**< Position averaging result */
     XCOM_MSGID_TRANSFERALIGN        = 0x9D,    /**< Transfer alignment message */
+    XCOM_MSGID_DISCRETE_STATE       = 0xA6,    /**< Port status of DISCRETE inputs (only available for IEP288 platform) */
+    XCOM_MSGID_MAGCALIBESTIMATOR    = 0xA7,    /**< Insights of magnetometer calibration estimator */
+    XCOM_MSGID_WINDSPEEDESTIMATOR   = 0xA8,    /**< Insights of windspeed estimator */
+    XCOM_MSGID_LOCALFRAME           = 0xA9,    /**< Integrated navigation solution in a selectable local frame */
+    XCOM_MSGID_IMUCAL2              = 0xB0,    /**< IMU/MAG special data, used for calibration */
+    XCOM_MSGID_ADC10                = 0xB1,    /**< SimTec ADC10 specific message */
+    XCOM_MSGID_PVACOVECEF           = 0xAA,    /**< Covariance matrix of the [Position, Velocity, Attitude] error in ECEF-coordinates */
+    XCOM_MSGID_PVACOVNED            = 0xAB,    /**< Covariance matrix of the [Position, Velocity, Attitude] error in NED-coordinates */
+    XCOM_MSGID_CANOPENSTATUS        = 0xAC,    /**< CANopen compact status; device identifies the CAN interface. */
+    XCOM_MSGID_CANOPENSTATUSFULL   = 0xAD,    /**< CANopen full diagnostics; device identifies the CAN interface. */
     XCOM_MSGID_COMMAND              = 0xFD,    /**< iXCOM command ID */
     XCOM_MSGID_RESPONSE             = 0xFE,    /**< iXCOM response ID */
     XCOM_MSGID_PARAMETER            = 0xFF     /**< iXCOM parameter ID */
@@ -244,14 +256,14 @@ enum XCOMcmd_XCom {
     XCOM_CMDXCOM_BACKUPROOT         = 0x000B,   /**< Creating a backup image of the active root partition */
     XCOM_CMDXCOM_BACKUPIFS          = 0x000C,   /**< Creating a backup image of the active ifs partition */
     XCOM_CMDXCOM_BACKUPSYSTEM       = 0x000D,   /**< Creating a eMMC backup image */
-    XCOM_CMDXCOM_UPDATEAPP          = 0x000E,   /**< Updating the application partition (the image must be stored as </data/upload/appfs_qnx6fs.imar>) */
-    XCOM_CMDXCOM_UPDATECALIB        = 0x000F,   /**< Updating the calibration partition (the image must be stored as </data/upload/calibfs_qnx6fs.imar>) */
-    XCOM_CMDXCOM_UPDATEROOT         = 0x0010,   /**< Updating the root partition (the image must be stored as </data/upload/rootfs_qnx6fs.imar>) */
-    XCOM_CMDXCOM_UPDATEIFS          = 0x0011,   /**< Updating the ifs partition (the image must be stored as </data/upload/ifs_fat.imar>) */
+    XCOM_CMDXCOM_UPDATEAPP          = 0x000E,   /**< Updating the application partition (the image must be stored as /data/upload/appfs_qnx6fs.imar) */
+    XCOM_CMDXCOM_UPDATECALIB        = 0x000F,   /**< Updating the calibration partition (the image must be stored as /data/upload/calibfs_qnx6fs.imar) */
+    XCOM_CMDXCOM_UPDATEROOT         = 0x0010,   /**< Updating the root partition (the image must be stored as /data/upload/rootfs_qnx6fs.imar) */
+    XCOM_CMDXCOM_UPDATEIFS          = 0x0011,   /**< Updating the ifs partition (the image must be stored as /data/upload/ifs_fat.imar) */
     XCOM_CMDXCOM_FWFACTORYBACKUP    = 0x0012,   /**< Creating a factory backup of iNAT firmware executable */
     XCOM_CMDXCOM_FORMAT             = 0x0013,   /**< Format recorder partition and create directory structure */
     XCOM_CMDXCOM_EJECTDEVICE        = 0x0014,   /**< Eject recording device (USB) */
-    XCOM_CMDXCOM_SETTIME            = 0x0015,   /**< Set system time */
+    XCOM_CMDXCOM_SETTIME            = 0x0015,   /**< This command sets the input/output reference time. */
     XCOM_CMDXCOM_GYROCALIB          = 0x0016,   /**< Start gyro bias calibration */
     XCOM_CMDXCOM_LOGLISTPRESET      = 0x0017,   /**< This command configures one XCOM channel with a predefined loglist */
     XCOM_CMDXCOM_DOWNLOADROOTFS     = 0x0018,   /**< This command loads the latest rootfs from version control system */
@@ -387,7 +399,8 @@ enum XCOMcmd_Extaid {
     XCOM_CMDEXTAID_HGT2         = 0x000F,   /**< External height aiding.*/
     XCOM_CMDEXTAID_MAGFIELD     = 0x0010,   /**< External magnetic field aiding.*/
     XCOM_CMDEXTAID_AIRSPEED     = 0x0011,   /**< External airspeed velocity aiding. */
-    XCOM_CMDEXTAID_MAX          = XCOM_CMDEXTAID_AIRSPEED
+    XCOM_CMDEXTAID_VEHICLESPEED = 0x0012,   /**< External vehicle speed aiding (e.g. odometer speed). */
+    XCOM_CMDEXTAID_MAX          = XCOM_CMDEXTAID_VEHICLESPEED
 };
 /**
  * XCOM Parameter
@@ -406,61 +419,65 @@ enum XComParameterID {
      * SYS Parameter
      * *************************************************************************************************************************************
      */
-    XCOMPAR_PARSYS_PRJNUM           = 0,    /**< This parameter is read-only and will be factory set during INS production. It contains the
-                                                 iMAR project number under which the system has been manufactured. */
-    XCOMPAR_PARSYS_PARTNUM          = 1,    /**< This parameter is read-only and will be factory set during production. It contains the part
-                                                 number (article number) including revision letter of the INS. */
-    XCOMPAR_PARSYS_SERIALNUM        = 2,    /**< This parameter is read-only and will be factory set during production. It contains the serial
-                                                 number of the INS. */
-    XCOMPAR_PARSYS_MFG              = 3,    /**< This parameter is read-only and will be factory set during production. It contains the
-                                                 manufacturing date of the INS. */
-    XCOMPAR_PARSYS_CALDATE          = 4,    /**< This parameter is read-only and will be factory set during calibration. It contains the last
-                                                 calibration date of the INS. */
-    XCOMPAR_PARSYS_FWVERSION        = 5,    /**< This parameter is read-only and will be factory set during production. It contains the firmware
-                                                 version currently operating on the INS. */
-    XCOMPAR_PARSYS_NAVLIB           = 6,    /**< This parameter is read-only and will be factory set during production. It contains the
-                                                 NAVLIB version currently installed on the INS. */
-    XCOMPAR_PARSYS_EKFLIB           = 7,    /**< This parameter is read-only and will be factory set during production. It contains the version
-                                                 number of the EKFLIB currently installed on the device. */
-    XCOMPAR_PARSYS_EKFPARSET        = 8,    /**< This parameter is read-only and will be factory set during production. It contains the name
-                                                 of the EKF parameter set being used currently. */
-    XCOMPAR_PARSYS_NAVNUM           = 9,    /**< This parameter is read-only and will be factory set during production. It contains the version
-                                                 number of the strapdown navigation module installed on the system. */
-    XCOMPAR_PARSYS_NAVPARSET        = 10,   /**< This parameter is read-only and will be factory set during production. */
-    XCOMPAR_PARSYS_MAINTIMING       = 11,   /**< This parameter is read-only and will be factory set during production. This parameter contains
-                                                 the nominal sampling rate in Hz of the integrated inertial sensors. Writing of this parameter
-                                                 is password-protected. */
-    XCOMPAR_PARSYS_PRESCALER        = 12,   /**< This parameter is read-only and will be factory set during production. It contains the
-                                                 downsampling factor which is used in the internal compensation methods, such as the coning and
-                                                 sculling correction module. The prescaler also affects the maximum rate which is applicable
-                                                 through the message log mechanism. Writing this parameter is password-protected. */
-    XCOMPAR_PARSYS_UPTIME           = 13,   /**< This parameter is read-only. The parameter contains the system’s current uptime (time since
-                                                 last reboot) in [sec]. */
-    XCOMPAR_PARSYS_OPERATIONHOUR    = 14,   /**< This parameter is read-only. It contains the accumulated operating time in [sec] over the
-                                                 lifetime of the system. */
-    XCOMPAR_PARSYS_BOOTMODE         = 15,   /**< This parameter defines the boot behavior of the system. In the default setting (= 0), the
-                                                 system will start in normal operational mode. When setting this parameter to standby (=1),
-                                                 the system will boot into power saving mode and to enter normal operational mode, the wakeup
-                                                 command will have to be sent. */
-    XCOMPAR_PARSYS_FPGAVERSION      = 16,   /**< This read-only parameter contains the FPGA firmware version. */
-    XCOMPAR_PARSYS_CONFIGCRC        = 17,   /**< This read-only parameter holds the checksums calculated over the internal configuration binary files. */
-    XCOMPAR_PARSYS_OSVERSION        = 18,   /**< This read-only parameter contains the version number of the host operating system. */
-    XCOMPAR_PARSYS_SYSNAME          = 19,   /**< This read-only parameter contains the product name, e.g. iNAT-FSSG-01. */
-    XCOMPAR_PARSYS_MINFPGAVER       = 20,   /**< This read-only parameter defines the minimum required FPGA firmware version for the firmware
-                                                 installed on the device. If the actual FPGA version is lower than the version given in this
-                                                 parameter, some firmware features may not be available. */
-    XCOMPAR_PARSYS_SYNCMODE         = 21,   /**< This parameter defines the time synchronization source. */
-    XCOMPAR_PARSYS_CALIBID          = 22,   /**< This parameter defines the calibration ID which is need fpr an unique identifier during the factory calibration */
-    XCOMPAR_PARSYS_EEPROM           = 23,   /**< This parameter holds the content of the EEPROM device. The EEPROM device stores hardware dependent information */
-    XCOMPAR_PARSYS_GNSSTYPE         = 24,   /**< This parameter holds the GNSS receiver type and hardware information */
-    XCOMPAR_PARSYS_GITSHA           = 25,   /**< This parameter holds the git hash of the current commit of the firmware source code. */
-    XCOMPAR_PARSYS_GITBRANCH        = 26,   /**< This parameter holds the git branch name of the firmware source code. */
-    XCOMPAR_PARSYS_CIPIPELINEID     = 27,   /**< This parameter holds the ci/cd pipeline id */
-    XCOMPAR_PARSYS_USBCONFIG        = 28,   /**< This parameter configures the USB interface */
-    XCOMPAR_PARSYS_IMUIDENT         = 29,   /**< This parameter holds the IMU identification (manufacturer and model) */
-    XCOMPAR_PARSYS_FEATURES         = 30,   /**< This parameter is used to get the firmware features */
-    XCOMPAR_PARSYS_ROOTFSVERSION    = 31,   /**< This parameter holds rootfs version string */
-    XCOMPAR_PARSYS_CPUINFO          = 32,   /**< This parameter contains the cpu information */
+    XCOMPAR_PARSYS_PRJNUM              = 0,    /**< This parameter is read-only and will be factory set during INS production. It contains the
+                                                    iMAR project number under which the system has been manufactured. */
+    XCOMPAR_PARSYS_PARTNUM             = 1,    /**< This parameter is read-only and will be factory set during production. It contains the part
+                                                    number (article number) including revision letter of the INS. */
+    XCOMPAR_PARSYS_SERIALNUM           = 2,    /**< This parameter is read-only and will be factory set during production. It contains the serial
+                                                    number of the INS. */
+    XCOMPAR_PARSYS_MFG                 = 3,    /**< This parameter is read-only and will be factory set during production. It contains the
+                                                    manufacturing date of the INS. */
+    XCOMPAR_PARSYS_CALDATE             = 4,    /**< This parameter is read-only and will be factory set during calibration. It contains the last
+                                                    calibration date of the INS. */
+    XCOMPAR_PARSYS_FWVERSION           = 5,    /**< This parameter is read-only and will be factory set during production. It contains the firmware
+                                                    version currently operating on the INS. */
+    XCOMPAR_PARSYS_NAVLIB              = 6,    /**< This parameter is read-only and will be factory set during production. It contains the
+                                                    NAVLIB version currently installed on the INS. */
+    XCOMPAR_PARSYS_EKFLIB              = 7,    /**< This parameter is read-only and will be factory set during production. It contains the version
+                                                    number of the EKFLIB currently installed on the device. */
+    XCOMPAR_PARSYS_EKFPARSET           = 8,    /**< This parameter is read-only and will be factory set during production. It contains the name
+                                                    of the EKF parameter set being used currently. */
+    XCOMPAR_PARSYS_NAVNUM              = 9,    /**< This parameter is read-only and will be factory set during production. It contains the version
+                                                    number of the strapdown navigation module installed on the system. */
+    XCOMPAR_PARSYS_NAVPARSET           = 10,   /**< This parameter is read-only and will be factory set during production. */
+    XCOMPAR_PARSYS_MAINTIMING          = 11,   /**< This parameter is read-only and will be factory set during production. This parameter contains
+                                                    the nominal sampling rate in Hz of the integrated inertial sensors. Writing of this parameter
+                                                    is password-protected. */
+    XCOMPAR_PARSYS_PRESCALER           = 12,   /**< This parameter is read-only and will be factory set during production. It contains the
+                                                    downsampling factor which is used in the internal compensation methods, such as the coning and
+                                                    sculling correction module. The prescaler also affects the maximum rate which is applicable
+                                                    through the message log mechanism. Writing this parameter is password-protected. */
+    XCOMPAR_PARSYS_UPTIME              = 13,   /**< This parameter is read-only. The parameter contains the system’s current uptime (time since
+                                                    last reboot) in [sec]. */
+    XCOMPAR_PARSYS_OPERATIONHOUR       = 14,   /**< This parameter is read-only. It contains the accumulated operating time in [sec] over the
+                                                    lifetime of the system. */
+    XCOMPAR_PARSYS_BOOTMODE            = 15,   /**< This parameter defines the boot behavior of the system. In the default setting (= 0), the
+                                                    system will start in normal operational mode. When setting this parameter to standby (=1),
+                                                    the system will boot into power saving mode and to enter normal operational mode, the wakeup
+                                                    command will have to be sent. */
+    XCOMPAR_PARSYS_FPGAVERSION         = 16,   /**< This read-only parameter contains the FPGA firmware version. */
+    XCOMPAR_PARSYS_CONFIGCRC           = 17,   /**< This read-only parameter holds the checksums calculated over the internal configuration binary files. */
+    XCOMPAR_PARSYS_OSVERSION           = 18,   /**< This read-only parameter contains the version number of the host operating system. */
+    XCOMPAR_PARSYS_SYSNAME             = 19,   /**< This read-only parameter contains the product name, e.g. iNAT-FSSG-01. */
+    XCOMPAR_PARSYS_MINFPGAVER          = 20,   /**< This read-only parameter defines the minimum required FPGA firmware version for the firmware
+                                                    installed on the device. If the actual FPGA version is lower than the version given in this
+                                                    parameter, some firmware features may not be available. */
+    XCOMPAR_PARSYS_SYNCMODE            = 21,   /**< This parameter defines the time synchronization source. */
+    XCOMPAR_PARSYS_CALIBID             = 22,   /**< This parameter defines the calibration ID which is need fpr an unique identifier during the factory calibration */
+    XCOMPAR_PARSYS_EEPROM              = 23,   /**< This parameter holds the content of the EEPROM device. The EEPROM device stores hardware dependent information */
+    XCOMPAR_PARSYS_GNSSTYPE            = 24,   /**< This parameter holds the GNSS receiver type and hardware information */
+    XCOMPAR_PARSYS_GITSHA              = 25,   /**< This parameter holds the git hash of the current commit of the firmware source code. */
+    XCOMPAR_PARSYS_GITBRANCH           = 26,   /**< This parameter holds the git branch name of the firmware source code. */
+    XCOMPAR_PARSYS_CIPIPELINEID        = 27,   /**< This parameter holds the ci/cd pipeline id */
+    XCOMPAR_PARSYS_USBCONFIG           = 28,   /**< This parameter configures the USB interface */
+    XCOMPAR_PARSYS_IMUIDENT            = 29,   /**< This parameter holds the IMU identification (manufacturer and model) */
+    XCOMPAR_PARSYS_FEATURES            = 30,   /**< This parameter is used to get the firmware features */
+    XCOMPAR_PARSYS_ROOTFSVERSION       = 31,   /**< This parameter holds rootfs version string */
+    XCOMPAR_PARSYS_CPUINFO             = 32,   /**< This parameter contains the cpu information */
+    XCOMPAR_PARSYS_CONFIGHASH          = 33,   /**< This read-only parameter holds the hashes of the internal configuration files */
+    XCOMPAR_PARSYS_CONFIGHASHSELECTION = 34,   /**< This parameter configures the configuration hash selection. */
+    XCOMPAR_PARSYS_REVISION            = 35,    /**< This parameter is read-only and will be factory set during INS production. It contains the
+                                                iMAR revision number + letter. */
     /**
      * -------------------------------------------------------------------------------------------------------------------------------------
      * IMU Parameter
@@ -493,6 +510,7 @@ enum XComParameterID {
     XCOMPAR_PARIMU_CALIBTEMPERATURE = 120,  /**< This parameter enables/disables the calibration over temperature */
     XCOMPAR_PARIMU_SECONDARY        = 121,  /**< This parameter enables/disables the secondary IMU (if available) */
     XCOMPAR_PARIMU_CALIBMODEL       = 122,  /**< This parameter configures the IMU calibration model */
+    XCOMPAR_PARIMU_INFO             = 123,  /**< This parameter is read-only and contains manufacturer-specific information such as part number (PN), serial number (SN), and revision. */
     /**
      * -------------------------------------------------------------------------------------------------------------------------------------
      * GNSS Parameter
@@ -540,21 +558,23 @@ enum XComParameterID {
     XCOMPAR_PARGNSS_FIXPOSV2        = 238,  /**< This parameter configures the fixed position of the GNSS receiver */
     XCOMPAR_PARGNSS_PVTMODE         = 239,  /**< This parameter configures the PVT mode of the GNSS engine */
     XCOMPAR_PARGNSS_FRONTENDMODE    = 240,  /**< This parameter configures the frontend mode of the GNSS engine */
+    XCOMPAR_PARGNSS_RECEIVERTYPE    = 241,  /**< This parameter configures the type of the used GNSS receiver */
     /**
      * -------------------------------------------------------------------------------------------------------------------------------------
      * MAG Parameter
      * -------------------------------------------------------------------------------------------------------------------------------------
      */
-    XCOMPAR_PARMAG_PORT     = 300,  /**< This parameter configures the serial port of the magnetometer module. */
-    XCOMPAR_PARMAG_RATE     = 302,  /**< This parameter configures the sampling rate of the magnetometer module. */
-    XCOMPAR_PARMAG_MISALIGN = 304,  /**< This parameter changes the misalignment of the magnetometer reference frame with
-                                         respect to the IMU reference frame */
-    XCOMPAR_PARMAG_CAL      = 307,  /**< This parameter contains the calibration parameters of the magnetometer. */
-    XCOMPAR_PARMAG_CALSTATE = 308,  /**< This parameter holds the on-board magnetometer calibration procedure status of the 2D
-                                         magnetometer calibration routine. */
-    XCOMPAR_PARMAG_FOM      = 309,  /**< This parameter contains the Figure Of Merit (FOM) of the 2D magnetometer calibration method. */
-    XCOMPAR_PARMAG_CFG      = 310,  /**< This parameter contains the magnetometer configuration items. */
-    XCOMPAR_PARMAG_ENABLE   = 311,  /**< This parameter enables/disables the magnetometer modules */
+    XCOMPAR_PARMAG_PORT           = 300,  /**< This parameter configures the serial port of the magnetometer module. */
+    XCOMPAR_PARMAG_RATE           = 302,  /**< This parameter configures the sampling rate of the magnetometer module. */
+    XCOMPAR_PARMAG_MISALIGN       = 304,  /**< This parameter changes the misalignment of the magnetometer reference frame with
+                                               respect to the IMU reference frame */
+    XCOMPAR_PARMAG_CAL            = 307,  /**< This parameter contains the calibration parameters of the magnetometer. */
+    XCOMPAR_PARMAG_CALSTATE       = 308,  /**< This parameter holds the on-board magnetometer calibration procedure status of the 2D
+                                               magnetometer calibration routine. */
+    XCOMPAR_PARMAG_FOM            = 309,  /**< This parameter contains the Figure Of Merit (FOM) of the 2D magnetometer calibration method. */
+    XCOMPAR_PARMAG_CFG            = 310,  /**< This parameter contains the magnetometer configuration items. */
+    XCOMPAR_PARMAG_ENABLE         = 311,  /**< This parameter enables/disables the magnetometer modules */
+    XCOMPAR_PARMAG_CALIBESTIMATOR = 312,  /**< This parameter configures the magnetometer online estimator */
     /**
      * -------------------------------------------------------------------------------------------------------------------------------------
      * MADC Parameter
@@ -566,6 +586,7 @@ enum XComParameterID {
                                          leverarm standard deviations only accept values > 0. */
     XCOMPAR_MADC_LOWPASS    = 402,  /**< This parameter configures the low pass filter inside the iMADC module. Regarding the cut-off
                                          frequency, only values > 0 Hz are accepted. */
+    XCOMPAR_MADC_ADC10      = 403,  /**< This parameter configures the ADC10 sensor */
     /**
      * -------------------------------------------------------------------------------------------------------------------------------------
      * REC Parameter
@@ -657,6 +678,7 @@ enum XComParameterID {
     XCOMPAR_PAREKF_STATERECOVERY    = 764,    /**< This parameter is used to enable/disable EKF state recovery during initialization */
     XCOMPAR_PAREKF_WAHBA            = 765,    /**< This parameter is used to configure the wahba alignment filter */
     XCOMPAR_PAREKF_MUTEACCELBIASRW  = 766,    /**< This parameter is used to configure the accel. bias muting module */
+    XCOMPAR_PAREKF_LOCALFRAME       = 767,    /**< This parameter is used to configure the local frame output */
     /**
      * -------------------------------------------------------------------------------------------------------------------------------------
      * DAT Parameter
@@ -749,6 +771,8 @@ enum XComParameterID {
     XCOMPAR_PARFPGA_USBID           = 1024,    /**< This parameter configures the 5V output via USB connector */
     XCOMPAR_PARFPGA_IOVP            = 1025,    /**< This parameter configures the thresholds for the input over-voltage protection module */
     XCOMPAR_PARFPGA_DEVICE          = 1026,    /**< This read-only parameter gives information about the FPGA device */
+    XCOMPAR_PARFPGA_SYNCIOMODE      = 1027,    /**< This parameter configures the SYNC_IO mode of the FPGA */
+    XCOMPAR_PARFPGA_ODOIOMODE       = 1028,    /**< This parameter configures the ODO_IO mode of the FPGA */
     /**
      * -------------------------------------------------------------------------------------------------------------------------------------
      * ODO Parameter
@@ -1036,7 +1060,8 @@ typedef struct {
     uint32_t gnss_sample_rejected : 1;          /**< Set if GNSS samples are rejected caused by a transmission delay larger than the filter delay */
     uint32_t odometer_cbit_error : 1;           /**< Set if odometer CBIT fails */
     uint32_t accel_bias_rw_muted : 1;           /**< Set if accel. bias random walk is muted */
-    uint32_t reserved : 14;                     /**< Reserved for further use */
+    uint32_t fsm_running : 1;                   /**< Set if alignment fsm is running */
+    uint32_t reserved : 13;                     /**< Reserved for further use */
 } XCOMEkfExtendedStatus;
 typedef union {
     XCOMEkfExtendedStatus bits;
@@ -1333,6 +1358,30 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMmsg_RAWDATA;
 /**
+ * This message contains the covariance matrix of the [Position, Velocity, Attitude] error in ECEF-coordinates.
+ * #domain: public
+ * #rate: ekf
+ * #name: XCOMmsg_PVACOVECEF
+ */
+ #define XCOMMSG_PVACOVECEF_SIZE                81  /**< Max. size of <pva_cov_ecef> */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                              /**< XCOM header */
+    float pva_cov_ecef[XCOMMSG_PVACOVECEF_SIZE];    /**< 9x9 covariance matrix (in column-major order) of the [Position in [m], Velocity in [m/s], Attitude in [rad]]-error in ECEF-coordinates */
+    XCOMFooter footer;
+} XCOMmsg_PVACOVECEF;
+/**
+ * This message contains the covariance matrix of the [Position, Velocity, Attitude] error in NED-coordinates.
+ * #domain: public
+ * #rate: ekf
+ * #name: XCOMmsg_PVACOVNED
+ */
+ #define XCOMMSG_PVACOVNED_SIZE                81  /**< Max. size of <pva_cov_ned> */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                            /**< XCOM header */
+    float pva_cov_ned[XCOMMSG_PVACOVNED_SIZE];    /**< 9x9 covariance matrix (in column-major order) of the [Position in [m], Velocity in [m/s], Attitude in [rad]]-error in NED-coordinates */
+    XCOMFooter footer;
+} XCOMmsg_PVACOVNED;
+/**
  * This message contains the integrated solution of filter. This log includes the inertial data, integrated position, velocity and
  * attitude and status information in one package, instead of using four logs (IMUCOMP, INSRPY, INSPOSXXX and INSVELXXX).
  * The advantage of using this log is that the protocol overhead will be reduced (only one header has to be transmitted together with
@@ -1518,6 +1567,43 @@ typedef struct XCOM_STRUCT_PACK {
     double runtime;                         /**< Elapsed time of averaging in [s] */
     XCOMFooter footer;
 } XCOMmsg_POSAVE;
+/**
+ * This message contains port statue of the discrete inputs. It is recommended to use the message with the XCOM trigger EVENT.
+ * #domain: public
+ * #rate: event
+ * #name: XCOMmsg_DISCRETE_STATE
+ */
+#define DISCRETE_STATE_MASK_PIN_0        (1 << 0)   /**< DISCRETE_IN_0 pin mask */
+#define DISCRETE_STATE_MASK_PIN_1        (1 << 1)   /**< DISCRETE_IN_1 pin mask  */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                  /**< XCOM header */
+    uint8_t irq_source;                 /**< interrupt source (this can be DISCRETE_STATE_MASK_PIN_0 or DISCRETE_STATE_MASK_PIN_1) */
+    uint8_t port_state;                 /**< Port state mask of DISCRETE_IN pins (this can be NULL, DISCRETE_STATE_MASK_PIN_0, DISCRETE_STATE_MASK_PIN_1 or DISCRETE_STATE_MASK_PIN_0 + DISCRETE_STATE_MASK_PIN_1)  */
+    uint8_t reserved[34];               /**< Reserved for further use */
+    XCOMFooter footer;
+} XCOMmsg_DISCRETE_STATE;
+/**
+ * This message contains the integrated navigation solution (PVA) in a selectable local frame. The parameters of the local frame can be set using
+ * XCOMPAR_PAREKF_LOCALFRAME.
+ * #domain: public
+ * #rate: full
+ * #name: XCOMmsg_LOCALFRAME
+ */
+#define LOCALFRAME_MODE_INS        0    /**< INS solution is used for local frame calculation */
+#define LOCALFRAME_MODE_GNSS       1    /**< GNSS solution is used for local frame calculation */
+#define LOCALFRAME_STATUS_INVALID  0    /**< Local frame calculation is invalid */
+#define LOCALFRAME_STATUS_VALID    1    /**< Local frame calculation is valid */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                 /**< XCOM header */
+    float local_position[3];           /**< Local position in [m] */
+    float local_velocity[3];           /**< Local velocity in [m/s] */
+    float local_attitude[3];           /**< Local attitude in [rad] */
+    float distance_to_origin;          /**< Distance to origin in [m] */
+    uint8_t mode;                      /**< Local frame mode (see LOCALFRAME_MODE_*) */
+    uint8_t status;                    /**< Local frame processing status (see LOCALFRAME_STATUS_*) */
+    uint8_t reserved[2];               /**< Reserved for further use */
+    XCOMFooter footer;
+} XCOMmsg_LOCALFRAME;
 /**
  * The INSRPY message contains the integration filter attitude solution in Euler representation (roll, pitch and yaw).
  * The given Euler angles describe the orientation of the body frame with respect to the navigation frame.
@@ -1862,13 +1948,13 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMmsg_EKFSTDDEVECEF;
 /**
- * This parameter contains the 3x3 position covariance matrix.
+ * This parameter contains the 3x3 covariance matrix for the position error in NED coordinates.
  * #domain: public
  * #rate: ekf
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header; /**< XCOM header */
-    float covar[9];    /**< Position covariance matrix */
+    float covar[9];    /**< 3x3 covariance matrix for the position error in NED coordinates in column-major order; all entries in [m*m] */
     XCOMFooter footer;
 } XCOMmsg_EKFPOSCOVAR;
 /**
@@ -2200,7 +2286,9 @@ typedef struct {
     uint32_t SecondaryAntennaOpen : 1;          /**< Secondary antenna open */
     uint32_t SecondaryAntennaShorted : 1;       /**< Secondary antenna shorted */
     uint32_t SecondaryAntennaPowerStatus : 1;   /**< Secondary Antenna power status (0: Power ok; 1: Power not ok) */
-    uint32_t Reserved : 8;                      /**< Reserved for further use */
+    uint32_t SpoofingAttackDetected : 1;        /**< Set when the receiver determined that the GNSS signals at its RF connector may not be authentic and that its output (position or raw measurements) may therefore be misleading. The receiver may be connected to a GNSS simulator, or be subject to a spoofing attack. */
+    uint32_t NonAuthenticNavMessage : 1;        /**< Set when a non-authentic navigation message is detected by NMA checks (e.g. Galileo OSNMA or Fugro AtomiChron NMA). */
+    uint32_t Reserved : 6;                      /**< Reserved for further use */
 } GnssStatusBits;
 typedef union {
     uint32_t value;
@@ -2543,6 +2631,165 @@ typedef struct XCOM_STRUCT_PACK {
     uint32_t status_registers[32]; /**< see XCOMMSG_CANSTATUS2_IDX_* in appendix */
     XCOMFooter footer;
 } XCOMmsg_CANSTATUS2;
+enum XCOM_CANOPEN_LIFECYCLE {
+    XCOM_CANOPEN_LIFECYCLE_DISABLED                 = 0,             /**< CANopen is disabled. */
+    XCOM_CANOPEN_LIFECYCLE_INITIALIZING             = 1,             /**< CANopen initialization is in progress. */
+    XCOM_CANOPEN_LIFECYCLE_RUNNING                  = 2,             /**< CANopen processing is running; the NMT state is reported separately. */
+    XCOM_CANOPEN_LIFECYCLE_INITIALIZATION_FAILED    = 3,             /**< CANopen initialization failed. */
+    XCOM_CANOPEN_LIFECYCLE_RESTARTING               = 4,             /**< CANopen communication is restarting. */
+    XCOM_CANOPEN_LIFECYCLE_RUNTIME_FAILED           = 5,             /**< CANopen processing failed at runtime. */
+    XCOM_CANOPEN_LIFECYCLE_APPLICATION_RESET        = 6,             /**< An application reset was requested. */
+    XCOM_CANOPEN_LIFECYCLE_STOPPED                  = 7,             /**< CANopen processing has stopped. */
+};
+enum XCOM_CANOPEN_DCF {
+    XCOM_CANOPEN_DCF_NONE               = 0,          /**< No device configuration file has been loaded. */
+    XCOM_CANOPEN_DCF_INITIAL            = 1,          /**< The initial device configuration file was loaded. */
+    XCOM_CANOPEN_DCF_SAVED              = 2,          /**< The saved device configuration file was loaded. */
+    XCOM_CANOPEN_DCF_PROGRAMMATIC       = 3,          /**< The object dictionary was configured programmatically. */
+};
+enum XCOM_CANOPEN_STORAGE {
+    XCOM_CANOPEN_STORAGE_IDLE           = 0,          /**< No storage operation has been requested. */
+    XCOM_CANOPEN_STORAGE_SAVING         = 1,          /**< The object dictionary is being saved. */
+    XCOM_CANOPEN_STORAGE_SAVED          = 2,          /**< The object dictionary was saved successfully. */
+    XCOM_CANOPEN_STORAGE_SAVE_FAILED    = 3,          /**< Saving the object dictionary failed. */
+    XCOM_CANOPEN_STORAGE_RESTORING      = 4,          /**< The default configuration is being restored. */
+    XCOM_CANOPEN_STORAGE_RESTORED       = 5,          /**< The default configuration was restored successfully. */
+    XCOM_CANOPEN_STORAGE_RESTORE_FAILED = 6,          /**< Restoring the default configuration failed. */
+};
+enum XCOM_CANOPEN_CODE {
+    XCOM_CANOPEN_CODE_NONE                              = 0,      /**< No error. */
+    XCOM_CANOPEN_CODE_INVALID_NODE_ID                   = 1,      /**< The configured CANopen node ID is invalid. */
+    XCOM_CANOPEN_CODE_INVALID_MAPPING                   = 2,      /**< The configured process data mapping is invalid. */
+    XCOM_CANOPEN_CODE_INTERFACE_CREATE                  = 3,      /**< Creating the CAN interface failed. */
+    XCOM_CANOPEN_CODE_INTERFACE_OPEN                    = 4,      /**< Opening the CAN interface failed. */
+    XCOM_CANOPEN_CODE_ALLOCATION                        = 5,      /**< Memory allocation failed. */
+    XCOM_CANOPEN_CODE_CAN_INITIALIZATION                = 6,      /**< Initializing the CAN controller failed. */
+    XCOM_CANOPEN_CODE_DCF_LOAD                          = 7,      /**< Loading the device configuration file failed. */
+    XCOM_CANOPEN_CODE_STACK_INITIALIZATION              = 8,      /**< Initializing the CANopen stack failed. */
+    XCOM_CANOPEN_CODE_OD_EXTENSION                      = 9,      /**< Installing an object dictionary extension failed. */
+    XCOM_CANOPEN_CODE_STORAGE_INITIALIZATION            = 10,     /**< Initializing configuration storage failed. */
+    XCOM_CANOPEN_CODE_SOFTWARE_UPDATE_INITIALIZATION    = 11,     /**< Initializing the software update interface failed. */
+    XCOM_CANOPEN_CODE_PDO_INITIALIZATION                = 12,     /**< Initializing process data objects failed. */
+    XCOM_CANOPEN_CODE_RECEIVE_THREAD_START              = 13,     /**< Starting the CAN receive thread failed. */
+    XCOM_CANOPEN_CODE_NOT_STARTED                       = 20,     /**< CANopen processing has not been started. */
+    XCOM_CANOPEN_CODE_RECEIVE_THREAD                    = 21,     /**< The CAN receive thread failed. */
+    XCOM_CANOPEN_CODE_PLUGIN_WRITE                      = 22,     /**< Writing received data to the plugin failed. */
+    XCOM_CANOPEN_CODE_RECEIVE_HOOK                      = 23,     /**< The receive hook failed. */
+    XCOM_CANOPEN_CODE_TRANSMIT_HOOK                     = 24,     /**< The transmit hook failed. */
+    XCOM_CANOPEN_CODE_PLUGIN_TRANSMIT                   = 25,     /**< Obtaining transmit data from the plugin failed. */
+    XCOM_CANOPEN_CODE_AIDING_DISPATCH                   = 26,     /**< Dispatching aiding data failed. */
+    XCOM_CANOPEN_CODE_UNEXPECTED_EXCEPTION              = 27,     /**< An unexpected exception occurred. */
+    XCOM_CANOPEN_CODE_STORAGE_BUSY                      = 30,     /**< Configuration storage is busy. */
+    XCOM_CANOPEN_CODE_STORAGE_NOT_LOADED                = 31,     /**< No configuration has been loaded for the storage operation. */
+    XCOM_CANOPEN_CODE_STORAGE_WRITE                     = 32,     /**< Writing the saved configuration failed. */
+    XCOM_CANOPEN_CODE_STORAGE_RESTORE                   = 33,     /**< Restoring the default configuration failed. */
+};
+enum XCOM_CANOPEN_FLAG {
+    XCOM_CANOPEN_FLAG_NMT_VALID             = 1 << 0,             /**< The NMT state is valid. */
+    XCOM_CANOPEN_FLAG_ERROR_REGISTER_VALID  = 1 << 1,             /**< The CANopen error register and error status bits are valid. */
+    XCOM_CANOPEN_FLAG_EMERGENCY_VALID       = 1 << 2,             /**< The last locally captured emergency event is valid. */
+    XCOM_CANOPEN_FLAG_TPDO_ENABLED          = 1 << 3,             /**< Transmit PDO processing is enabled; this does not confirm frame delivery. */
+    XCOM_CANOPEN_FLAG_RPDO_ENABLED          = 1 << 4,             /**< Receive PDO processing is enabled; this does not confirm frame reception. */
+    XCOM_CANOPEN_FLAG_HEARTBEAT_MONITORED   = 1 << 5,             /**< Heartbeat monitoring is active. */
+    XCOM_CANOPEN_FLAG_SYNC_MONITORED        = 1 << 6,             /**< SYNC monitoring is active. */
+};
+enum XCOM_CANOPEN_ERROR {
+    XCOM_CANOPEN_ERROR_INITIALIZATION_FAILURE           = 1 << 0,          /**< CANopen initialization failed. */
+    XCOM_CANOPEN_ERROR_DCF_LOAD_FAILURE                 = 1 << 1,          /**< Loading the device configuration file failed. */
+    XCOM_CANOPEN_ERROR_DCF_SAVE_FAILURE                 = 1 << 2,          /**< Saving the device configuration file failed. */
+    XCOM_CANOPEN_ERROR_DCF_RESTORE_FAILURE              = 1 << 3,          /**< Restoring the device configuration failed. */
+    XCOM_CANOPEN_ERROR_BUS_OFF                          = 1 << 4,          /**< The CAN controller is bus-off. */
+    XCOM_CANOPEN_ERROR_BUS_WARNING                      = 1 << 5,          /**< The CAN controller reports an error warning. */
+    XCOM_CANOPEN_ERROR_TX_PASSIVE                       = 1 << 6,          /**< The CAN transmitter is error-passive. */
+    XCOM_CANOPEN_ERROR_RX_PASSIVE                       = 1 << 7,          /**< The CAN receiver is error-passive. */
+    XCOM_CANOPEN_ERROR_TX_TIMEOUT                       = 1 << 8,          /**< A CAN transmission timed out. */
+    XCOM_CANOPEN_ERROR_RX_OVERFLOW                      = 1 << 9,          /**< A CAN receive buffer overflow occurred. */
+    XCOM_CANOPEN_ERROR_RPDO_LENGTH                      = 1 << 10,         /**< A received PDO has an invalid length. */
+    XCOM_CANOPEN_ERROR_RPDO_OVERFLOW                    = 1 << 11,         /**< A receive PDO buffer overflow occurred. */
+    XCOM_CANOPEN_ERROR_RPDO_TIMEOUT                     = 1 << 12,         /**< A receive PDO timed out. */
+    XCOM_CANOPEN_ERROR_PDO_MAPPING                      = 1 << 13,         /**< The PDO mapping is invalid. */
+    XCOM_CANOPEN_ERROR_SYNC_TIMEOUT                     = 1 << 14,         /**< An expected SYNC message was not received in time. */
+    XCOM_CANOPEN_ERROR_SYNC_LENGTH                      = 1 << 15,         /**< A received SYNC message has an invalid length. */
+    XCOM_CANOPEN_ERROR_TPDO_LATE                        = 1 << 16,         /**< A transmit PDO missed its SYNC window. */
+    XCOM_CANOPEN_ERROR_HEARTBEAT_TIMEOUT                = 1 << 17,         /**< A monitored heartbeat timed out. */
+    XCOM_CANOPEN_ERROR_RECEIVE_THREAD_FAILURE           = 1 << 18,         /**< The CAN receive thread failed. */
+    XCOM_CANOPEN_ERROR_RUNTIME_FAILURE                  = 1 << 19,         /**< CANopen processing failed at runtime. */
+    XCOM_CANOPEN_ERROR_CONTROLLER_DIAGNOSTIC_FAILURE    = 1 << 20,         /**< Reading CAN controller diagnostics failed. */
+    XCOM_CANOPEN_ERROR_EMERGENCY_OVERFLOW               = 1 << 21,         /**< The emergency event buffer overflowed. */
+    XCOM_CANOPEN_ERROR_CURRENT_ERROR                    = 1 << 22,         /**< The CANopen error register indicates a current error. */
+    XCOM_CANOPEN_ERROR_VOLTAGE_ERROR                    = 1 << 23,         /**< The CANopen error register indicates a voltage error. */
+    XCOM_CANOPEN_ERROR_TEMPERATURE_ERROR                = 1 << 24,         /**< The CANopen error register indicates a temperature error. */
+    XCOM_CANOPEN_ERROR_FIRMWARE_ERROR                   = 1 << 25,         /**< A CANopen firmware error is active. */
+    XCOM_CANOPEN_ERROR_HEARTBEAT_REMOTE_RESET           = 1 << 26,         /**< Heartbeat monitoring detected a reset of a remote node. */
+};
+/**
+ * This message contains the compact CANopen status of one CAN interface.
+ * #domain: public
+ * #rate: full
+ * #name: XCOMmsg_CANOPENSTATUS
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                       /**< XCOM header */
+    uint8_t device;                          /**< 0: CAN0, 1: CAN1 */
+    uint8_t node_id;                         /**< Configured node ID, even if invalid */
+    uint8_t nmt_state;                       /**< 0: initializing, 4: stopped, 5: operational, 127: pre-operational, 255: unknown */
+    uint8_t lifecycle_state;                 /**< XCOM_CANOPEN_LIFECYCLE_* */
+    uint8_t canopen_error_register;          /**< OD 0x1001; valid with ERROR_REGISTER_VALID */
+    uint16_t reserved;                       /**< Must be zero */
+    uint32_t status_flags;                   /**< XCOM_CANOPEN_FLAG_*; PDO flags indicate processing eligibility, not delivery */
+    uint32_t error_flags;                    /**< XCOM_CANOPEN_ERROR_*; current conditions, not lifetime counters */
+    uint32_t error_flags_valid;              /**< Bit i enables interpretation of error_flags bit i */
+    uint16_t init_error_code;                /**< XCOM_CANOPEN_CODE_*; retained until next start attempt */
+    uint16_t runtime_error_code;             /**< XCOM_CANOPEN_CODE_*; retained until next start attempt */
+    uint32_t change_counter;                 /**< Relevant status changes and locally captured EMCY events, modulo 2^32 */
+    XCOMFooter footer;                       /**< XCOM footer */
+} XCOMmsg_CANOPENSTATUS;
+/**
+ * This message contains the full CANopen diagnostics of one CAN interface.
+ * #domain: public
+ * #rate: full
+ * #name: XCOMmsg_CANOPENSTATUSFULL
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                       /**< XCOM header */
+    uint8_t device;                          /**< 0: CAN0, 1: CAN1 */
+    uint8_t node_id;                         /**< Configured node ID, even if invalid */
+    uint8_t nmt_state;                       /**< 0: initializing, 4: stopped, 5: operational, 127: pre-operational, 255: unknown */
+    uint8_t lifecycle_state;                 /**< XCOM_CANOPEN_LIFECYCLE_* */
+    uint8_t canopen_error_register;          /**< OD 0x1001; valid with ERROR_REGISTER_VALID */
+    uint16_t reserved;                       /**< Must be zero */
+    uint32_t status_flags;                   /**< XCOM_CANOPEN_FLAG_*; PDO flags indicate processing eligibility, not delivery */
+    uint32_t error_flags;                    /**< XCOM_CANOPEN_ERROR_*; current conditions, not lifetime counters */
+    uint32_t error_flags_valid;              /**< Bit i enables interpretation of error_flags bit i */
+    uint16_t init_error_code;                /**< XCOM_CANOPEN_CODE_*; retained until next start attempt */
+    uint16_t runtime_error_code;             /**< XCOM_CANOPEN_CODE_*; retained until next start attempt */
+    uint32_t change_counter;                 /**< Relevant status changes and locally captured EMCY events, modulo 2^32 */
+    uint8_t dcf_source;                      /**< XCOM_CANOPEN_DCF_*; source loaded into current OD */
+    uint8_t storage_state;                   /**< XCOM_CANOPEN_STORAGE_*; most recent storage operation */
+    uint16_t storage_error_code;             /**< XCOM_CANOPEN_CODE_* */
+    uint32_t error_info;                     /**< Additional init error context, e.g. failing OD index */
+    uint32_t can_bitrate;                    /**< Actual configured bitrate in bit/s; 0 if unavailable */
+    uint16_t last_emcy_code;                 /**< Local event, not proof of delivery; 0 means error reset */
+    uint8_t last_emcy_error_register;        /**< CANopen error register associated with the last local emergency event. */
+    uint8_t last_emcy_error_index;           /**< CANopenNode error index associated with the last local emergency event. */
+    uint32_t last_emcy_info;                 /**< Additional information associated with the last local emergency event. */
+    uint32_t last_emcy_age_ms;               /**< Age of the last local emergency event in [ms]; UINT32_MAX if unavailable or saturated. */
+    uint32_t emcy_event_count;               /**< Includes error reset events */
+    uint32_t communication_reset_count;      /**< Number of CANopen communication resets since firmware boot. */
+    uint32_t application_reset_count;        /**< Number of CANopen application reset requests since firmware boot. */
+    uint32_t tx_queue_full_count;            /**< Number of transmit attempts encountering a full CAN transmit queue. */
+    uint32_t tx_retry_success_count;         /**< Number of successful CAN transmissions after a retry. */
+    uint32_t tx_timeout_count;               /**< Number of CAN transmit timeouts. */
+    uint32_t hardware_poll_failure_count;    /**< Number of failed CAN controller status reads. */
+    uint32_t last_transmit_errno;            /**< Historical OS error, not necessarily active */
+    uint32_t coalesced_frame_count;          /**< Replaced pending latest-value frames; not necessarily errors */
+    uint32_t can_status_valid_mask;          /**< Bit i: status_registers[i] supported and last read valid */
+    uint32_t can_status_age_ms;              /**< Age of last successful read, independent of message timestamp */
+    uint8_t error_status_bits[10];           /**< CANopenNode error indices 0x00..0x4F; valid with ERROR_REGISTER_VALID */
+    uint8_t reserved2[2];                    /**< Must be zero */
+    uint32_t status_registers[32];           /**< Identical indices and counter semantics to CANSTATUS2 */
+    XCOMFooter footer;                       /**< XCOM footer */
+} XCOMmsg_CANOPENSTATUSFULL;
 /**
  * This message contains status information of the integrated CAN controller
  * @deprecated
@@ -2595,8 +2842,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                              /**< XCOM footer */
 } XCOMmsg_CANGATEWAY;
 /**
- * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
+ * 
  * #domain: public
  * #rate: full
  */
@@ -2606,8 +2854,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_GGA;
 /**
- * This message contains the NMEA0183 GLL sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2617,8 +2865,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_GLL;
 /**
- * This message contains the NMEA0183 GSA sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2628,8 +2876,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_GSA;
 /**
- * This message contains the NMEA0183 HDT sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2639,8 +2887,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_HDT;
 /**
- * This message contains the NMEA0183 RMC sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2650,8 +2898,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_RMC;
 /**
- * This message contains the NMEA0183 VTG sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2661,8 +2909,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_VTG;
 /**
- * This message contains the NMEA0183 ZDA sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2672,8 +2920,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_ZDA;
 /**
- * This message contains the NMEA0183 GST sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2683,8 +2931,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_GST;
 /**
- * This message contains the NMEA0183 PIAHS sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2694,8 +2942,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_PIAHS;
 /**
- * This message contains the NMEA0183 PISTATUS1 sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2705,8 +2953,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_PISTATUS1;
 /**
- * This message contains the NMEA0183 PISTATUS2 sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2716,8 +2964,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_PISTATUS2;
 /**
- * This message contains the NMEA0183 PIARTS1 sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2727,8 +2975,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_PIARTS1;
 /**
- * This message contains the NMEA0183 PAPBN sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2738,8 +2986,8 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_PAPBN;
 /**
- * This message contains the NMEA0183 PASHR sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2749,8 +2997,8 @@ typedef struct XCOM_STRUCT_PACK {
   XCOMFooter footer;                               /**< XCOM footer */
 } XCOMmsg_NMEA0183_PASHR;
 /**
- * This message contains the NMEA0183 PMSO sentence as XCOM payload. The message length depends on the NMEA0183 sentence
- * length.
+ * This message contains the NMEA0183 GGA sentence as XCOM payload. The message length depends on the NMEA0183 sentence length.
+ * Depending on the individual device configuration, output may consist of either plain NMEA sentences or XCOM messages with NMEA-based payload.
  * #domain: public
  * #rate: full
  */
@@ -2864,10 +3112,12 @@ typedef struct XCOM_STRUCT_PACK {
  * #rate: event
  * #name: XCOMmsg_EXTMAGNETOMETER
  */
-#define XCOMMSG_EXTMAG_CALSTATE_IDLE    0   /**< 3D calibration is idle */
-#define XCOMMSG_EXTMAG_CALSTATE_RUNNING 1   /**< 3D calibration is running */
-#define XCOMMSG_EXTMAG_CALSTATE_DONE    2   /**< 3D calibration done */
-#define XCOMMSG_EXTMAG_CALSTATE_ERROR   3   /**< 3D calibration error */
+#define XCOMMSG_EXTMAG_CALSTATE_DISABLED       0 /**< 3D calibration disabled */
+#define XCOMMSG_EXTMAG_CALSTATE_UNINITIALIZED  1 /**< 3D calibration uninitialized */
+#define XCOMMSG_EXTMAG_CALSTATE_CONVERGING     2 /**< 3D calibration converging */
+#define XCOMMSG_EXTMAG_CALSTATE_VALID          3 /**< 3D calibration valid */
+#define XCOMMSG_EXTMAG_CALSTATE_FINISHED       4 /**< 3D calibration finished */
+#define XCOMMSG_EXTMAG_CALSTATE_STORED         5 /**< 3D calibration loaded from stored calibration file */
 #define XCOMMSG_EXTMAG_SENSOR_ID_EXTERNAL  0 /**< External magnetometer (e.g. iMAG-DMC) */
 #define XCOMMSG_EXTMAG_SENSOR_ID_EXTAIDCMD 1 /**< Magnetic field received from external aiding command interface */
 typedef struct XCOM_STRUCT_PACK {
@@ -2881,6 +3131,41 @@ typedef struct XCOM_STRUCT_PACK {
     uint8_t reserved[5];               /**< Reserved for further use */
     XCOMFooter footer;
 } XCOMmsg_EXTMAGNETOMETER;
+/**
+ * The EXTAIRSPEED message contains the airspeed measurements captured by any external sensor
+ * #domain: public
+ * #rate: event
+ * #name: XCOMmsg_EXTAIRSPEED
+ */
+#define XCOMMSG_EXTAIRSPEED_SENSOR_ID_EXTERNAL  0 /**< External airspeed (e.g. Simtec) */
+#define XCOMMSG_EXTAIRSPEED_SENSOR_ID_EXTAIDCMD 1 /**< Airspeed measurement received from external aiding command interface */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                 /**< XCOM header */
+    double time;                       /**< External magnetic sensor's timestamp [s] */
+    float airspeed;                    /**< External airspeed measurement [m/s] */
+    float airspeed_stddev;             /**< Standard deviation of external airspeed measurement [m/s] */
+    uint32_t reserved[6];              /**< Reserved for further use */
+    uint8_t measurement_valid;         /**< External airspeed measurements valid/invalid */
+    uint8_t sensor_id;                 /**< Sensor ID */
+    uint16_t reserved2;               /**< Reserved for further use */
+    XCOMFooter footer;
+} XCOMmsg_EXTAIRSPEED;
+/**
+ * The EXTVEHICLESPEED message contains the vehicle speed measurements captured by any external sensor
+ * #domain: public
+ * #rate: event
+ * #name: XCOMmsg_EXTVEHICLESPEED
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                /**< XCOM header */
+    double time;                      /**< External speed sensor's timestamp [s] */
+    float vehicle_speed;              /**< External vehicle speed measurement [m/s] */
+    float vehicle_speed_stddev;       /**< Standard deviation of external vehicle speed measurement [m/s] */
+    uint32_t reserved[6];             /**< Reserved for further use */
+    uint8_t measurement_valid;        /**< External vehicle speed measurements valid/invalid */
+    uint8_t reserved2[3];             /**< Reserved for further use */
+    XCOMFooter footer;
+} XCOMmsg_EXTVEHICLESPEED;
 /**
  * The SYNCCOUNTER message contains external synchronization counter values and timestamp
  * #name: XCOMmsg_SYNCCOUNTER
@@ -2948,29 +3233,29 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMCmd_XCOM;
 /**
- * This command sets the reference input/output time. If GNSS is available, the GPS time will always be preferred.
+ * This command sets the input/output reference time.
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
     XCOMCmdHeader cmd_header;   /**< XCOM command header */
-    uint16_t xcom_cmd;          /**< see XCOMcmd_XCom */
+    uint16_t xcom_cmd;          /**< ID = XCOM_CMDXCOM_SETTIME */
     uint16_t gps_week;          /**< Reserved for further use */
     uint32_t gps_tow_ms;        /**< GPS week second in [ms] */
     XCOMFooter footer;
-} XCOMCmd_SETTIME;
+} XCOMCmd_XCOM_SETTIME;
 /**
  * This command starts the gyro bias calibration.
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
     XCOMCmdHeader cmd_header;   /**< XCOM command header */
-    uint16_t xcom_cmd;
+    uint16_t xcom_cmd;          /**< ID = XCOM_CMDXCOM_GYROCALIB */
     uint16_t runtime;           /**< Calibration runtime in [sec] */
     XCOMFooter footer;
-} XCOMCmd_GYROCALIB;
+} XCOMCmd_XCOM_GYROCALIB;
 /**
  * This command configures one XCOM channel with a predefined loglist (without starting the system recorder)
- * #name: XCOMCmd_LOGLISTPRESET
+ * #name: XCOMCmd_XCOM_LOGLISTPRESET
  */
 enum XCOM_ENUM_EXT XCOMLoglistPreset {
     Rawdata = 0,        /**< IMU/GNSS/Odometer rawdata (usefully for post-processing without having an INS online solution) */
@@ -2982,12 +3267,12 @@ enum XCOM_ENUM_EXT XCOMLoglistPreset {
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
     XCOMCmdHeader cmd_header;   /**< XCOM command header */
-    uint16_t xcom_cmd;          /**< XCOM command header */
+    uint16_t xcom_cmd;          /**< ID = XCOM_CMDXCOM_LOGLISTPRESET */
     uint8_t reserved;           /**< Reserved for further use */
     uint8_t channel;            /**< XCOM channel to be configured */
     uint32_t preset;            /**< Loglist preset (see XCOMLoglistPreset) */
     XCOMFooter footer;
-} XCOMCmd_LOGLISTPRESET;
+} XCOMCmd_XCOM_LOGLISTPRESET;
 /**
  * iXCOM CONF command:
  * -------------------
@@ -3287,7 +3572,39 @@ typedef struct XCOM_STRUCT_PACK {
     double lever_arm_stddev[3];     /**< Standard deviation of lever arm in x,y,z-direction [m] */
     XCOMFooter footer;
 } XCOMCmd_EXTAID_VELBODY;
-typedef XCOMCmd_EXTAID_VELBODY XCOMCmd_EXTAID_V_AIR; /**< External airspeed aiding in body x-,y-,z-direction [m/s] */
+/**
+ * External 1D airspeed aiding in vehicle x-direction [m/s]
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;              /**< XCOM header */
+    XCOMCmdHeader cmd_header;        /**< XCOM command header */
+    double time_stamp;              /**< Time at which the measurement was valid [sec]  */
+    uint16_t time_mode;             /**< Time mode <time_stamp>:
+                                           0 = Absolute GPS timestamp
+                                           1 = Latency */
+    uint16_t command_parameter_id;  /**< ID = XCOM_CMDEXTAID_AIRSPEED */
+    double airspeed;                /**< External airspeed in vehicle x-direction [m/s] */
+    double airspeed_stddev;         /**< Standard deviation of external airspeed aiding [m/s] */
+    double lever_arm[3];            /**< Lever arm in x,y,z-direction [m] */
+    double lever_arm_stddev[3];     /**< Standard deviation of lever arm in x,y,z-direction [m] */
+    XCOMFooter footer;
+} XCOMCmd_EXTAID_AIRSPEED;
+/**
+ * External vehicle speed aiding (e.g. odometer speed).
+ * Lever arms, standard devation and direction vector are taken from the iNAT configuration
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;              /**< XCOM header */
+    XCOMCmdHeader cmd_header;        /**< XCOM command header */
+    double time_stamp;              /**< Time at which the measurement was valid [sec]  */
+    uint16_t time_mode;             /**< Time mode <time_stamp>:
+                                           0 = Absolute GPS timestamp
+                                           1 = Latency */
+    uint16_t command_parameter_id;  /**< ID = XCOM_CMDEXTAID_VEHICLESPEED */
+    double vehicle_speed;           /**< External 1D odometer-/vehicle-speed in [m/s] */
+    double vehicle_speed_stddev;    /**< Standard deviation of external 1D speed aiding [m/s] */
+    XCOMFooter footer;
+} XCOMCmd_EXTAID_VEHICLESPEED;
 /**
  * External height aiding
  */
@@ -3694,7 +4011,7 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParSYS_CONFIGCRC;
 /**
  * This parameter reads/writes the internal configuration EEPROM. The EEPROM is set during production and contains information about
- * the hardware platform and sensor configuration
+ * the hardware platform and sensor configuration.
  * #domain: public
  * #scope: read only
  */
@@ -3710,7 +4027,7 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParSYS_EEPROM;
 /**
- * This parameter contains information about the internal GNSS engine
+ * This parameter contains information about the used GNSS engine.
  * #name: XCOMParSYS_GNSSTYPE
  * #domain: public
  * #scope: read only
@@ -3751,7 +4068,7 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParSYS_GITBRANCH;
 /**
- * This parameter is read-only and holds the ci/cd pipeline id
+ * This parameter is read-only and holds the ci/cd pipeline id.
  * #name: XCOMParSYS_CIPIPELINEID
  * #domain: public
  * #scope: read only
@@ -3764,7 +4081,61 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParSYS_CIPIPELINEID;
 /**
- * This parameter configures the USB interface
+ * This parameter returns the hashes of the internal configuration. A distinction is made between RAM and ROM.
+ * RAM and ROM hashes are identical immediately after startup. If a parameter is changed at runtime, the RAM hash changes unless
+ * a SaveConfig command has been issued. In this state, the RAM and ROM hashes differ.
+ * After a SaveConfig command, both hashes are identical again.
+ * In most use cases, only PARSYS_CONFIGHASH_ITEM_ALL_RAM, PARSYS_CONFIGHASH_ITEM_ALL_ROM, PARSYS_CONFIGHASH_ITEM_CALIB_RAM and
+ * PARSYS_CONFIGHASH_ITEM_CALIB_ROM are relevant.
+ * #name: XCOMParSYS_CONFIGHASH
+ * #domain: public
+ * #scope: read only
+ */
+#define PARSYS_CONFIGHASH_ITEM_ALL_RAM                  0    /**< Overall iNAT RAM configuration */
+#define PARSYS_CONFIGHASH_ITEM_ALL_ROM                  1    /**< Overall iNAT ROM configuration */
+#define PARSYS_CONFIGHASH_ITEM_CALIB_RAM                2    /**< Calibration parameter stored in RAM */
+#define PARSYS_CONFIGHASH_ITEM_CALIB_ROM                3    /**< Calibration parameter stored in ROM */
+#define PARSYS_CONFIGHASH_ITEM_NAV_RAM                  4    /**< Parmeter used in the navigation module */
+#define PARSYS_CONFIGHASH_ITEM_IMU_RAM                  5    /**< Parmeter used in the imu module */
+#define PARSYS_CONFIGHASH_ITEM_GNSS_RAM                 6    /**< Parmeter used in the gnss module */
+#define PARSYS_CONFIGHASH_ITEM_FPGA_RAM                 7    /**< Parmeter used in the fpga module */
+#define PARSYS_CONFIGHASH_ITEM_XCOM_RAM                 8    /**< Parmeter used in the xcom module */
+#define PARSYS_CONFIGHASH_ITEM_NMEA0183_RAM             9    /**< Parmeter used in the nmea0183 module */
+#define PARSYS_CONFIGHASH_ITEM_CAN_RAM                  10   /**< Parmeter used in the can module */
+#define PARSYS_CONFIGHASH_ITEM_EXTSENSOR_RAM            11   /**< Parmeter used in the external-sensor module */
+#define PARSYS_CONFIGHASH_ITEM_LOGLIST_RAM              12   /**< Loglist definition */
+#define PARSYS_CONFIGHASH_ITEM_PLUGIN_RAM               13   /**< Parmeter used in the plugin module */
+#define PARSYS_CONFIGHASH_ITEM_MAG_RAM                  14   /**< Parmeter used in the magnetometer module */
+#define PARSYS_CONFIGHASH_ITEM_EKF_RAM                  15   /**< Parmeter used in the ekf module */
+#define PARSYS_CONFIGHASH_ITEM_TIMESYNC_RAM             16   /**< Parmeter used in the time-synchronization module */
+#define PARSYS_CONFIGHASH_ITEM_SYNCIO_RAM               17   /**< Parmeter used in the I/O module */
+#define PARSYS_CONFIGHASH_ITEM_LOGLIST_RAM_SELECTED     18   /**< Loglist RAM definition (selected) */
+#define PARSYS_CONFIGHASH_ITEM_LOGLIST_ROM_SELECTED     19   /**< Loglist ROM definition (selected) */
+#define PARSYS_CONFIGHASH_ITEM_ALL_RAM_SELECTED         20   /**< Overall iNAT RAM configuration (selected) */
+#define PARSYS_CONFIGHASH_ITEM_ALL_ROM_SELECTED         21   /**< Overall iNAT ROM configuration (selected) */
+#define PARSYS_CONFIGHASH_ENTRIES                       22   /**< Number of hash entries */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                                  /**< XCOM header */
+    XCOMParHeader param_header;                         /**< XCOM parameter header */
+    uint64_t hash_map[PARSYS_CONFIGHASH_ENTRIES];       /**< Hashes of internal configuration files */
+    XCOMFooter footer;
+} XCOMParSYS_CONFIGHASH;
+/**
+ * This parameter is read-only and will be factory set during INS production. It contains the iMAR revision number + letter.
+ * #name: XCOMParSYS_REVISION
+ * #domain: public
+ * #scope: read only
+ */
+#define PARSYS_REVISION_MAX_STRING_LEN     32UL
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;          /**< XCOM header */
+    XCOMParHeader param_header; /**< XCOM parameter header */
+    int8_t revision_number[PARSYS_REVISION_MAX_STRING_LEN];        /**< iMAR's revision number */
+    int8_t revision_letter[PARSYS_REVISION_MAX_STRING_LEN];        /**< iMAR's revision letter */
+    XCOMFooter footer;
+} XCOMParSYS_REVISION;
+/**
+ * This parameter configures the USB interface.
  * #name: XCOMParSYS_USBCONFIG
  * #domain: public
  * #scope: read and write
@@ -3780,7 +4151,7 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParSYS_USBCONFIG;
 /**
- * This parameter contains the firmware version
+ * This parameter contains the firmware version.
  * #domain: public
  * #scope: read only
  */
@@ -3791,7 +4162,7 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParSYS_FWVERSION;
 /**
- * This parameter configures the internal NTP server
+ * This parameter configures the internal NTP server.
  * #domain: public
  * #scope: read and write
  */
@@ -3822,6 +4193,7 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter is read-only and will be factory set during production.
  * #domain: public
+ * #scope: read only
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -3859,6 +4231,7 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter selects the secondary IMU if available
  * #domain: hidden
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -4222,6 +4595,20 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParMADC_LOWPASS;
 /**
+ * This patameter configures the ADC10 sensor
+ * #domain: public
+ * #scope: read and write
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;          /**< XCOM header */
+    XCOMParHeader param_header; /**< XCOM parameter header */
+    uint8_t enable;             /**< Enable/disable external ADC10 sensor */
+    uint8_t port;               /**< COM port for ADC10 RS485 communication */
+    uint8_t reserved[2];        /**< Reserved for further use */
+    float latency;              /**< Sensor latency in [s] */
+    XCOMFooter footer;
+} XCOMParMADC_ADC10;
+/**
  * This parameter configures the GPS quality indicator and the INS/GNSS source selection within the NMEA module.
  * #domain: public
  * #scope: read and write
@@ -4309,6 +4696,8 @@ typedef struct XCOM_STRUCT_PACK {
  * #domain: public
  * #scope: read and write
  */
+#define PARNMEA0183_VTGSELECT_INS 0 /**< Use INS/GNSS true-heading for the VTG sentence */
+#define PARNMEA0183_VTGSELECT_COG 1 /**< Use INS/GNSS course-over-ground for the VTG sentence */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;           /**< XCOM header */
     XCOMParHeader param_header;  /**< XCOM parameter header */
@@ -4393,6 +4782,9 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter defines the odometer mode and its related items. For Deglitcher A and B, only values ≤ 255 internal ticks are accepted
  * (an internal tick has typically a value of 25ns). In general, there is no need to change one of these values.
+ *
+ * If the odometer is operated in Mode PARODO_MODE_A_COUNTER it can be used for zero velocity detection but should not be used for velocity aiding due to the lack of direction information.
+ *
  * #domain: public
  * #scope: read and write
  * #name: XCOMParODO_MODE
@@ -4400,7 +4792,7 @@ typedef struct XCOM_STRUCT_PACK {
 #define PARODO_SWITCH_DISABLE         0 /**< Disable odometer module */
 #define PARODO_SWITCH_ENABLE          1 /**< Enable odometer module */
 #define PARODO_MODE_A_COUNTER         0 /**< Rising edges on channel A are counted as ticks. */
-#define PARODO_MODE_A_COUNTER_B_DIR   1 /**< Rising edges on channel A are counted as ticks, the level of B channel at the the tick event indicates direction. */
+#define PARODO_MODE_A_COUNTER_B_DIR   1 /**< Rising edges on channel A are counted as ticks, the level of B channel at the tick event indicates direction. */
 #define PARODO_MODE_AB_COUNTER_2QUAD  2 /**< Rising and falling edges on channel A are counted as ticks, the level of B channel at the
                                              tick event indicates direction. This doubles the resolution of the odometer compared to mode 1. */
 #define PARODO_MODE_AB_COUNTER_4QUAD  3 /**< Rising and falling edges on both channels are counted as ticks, the level of the respective
@@ -4526,6 +4918,7 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter configures the odometer velocity sign
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParODO_VELSIGN
  */
 #define PARODO_VELSIGN_MODE_POSITIVE       0 /**< Sets positive odometer velocity */
@@ -4741,7 +5134,9 @@ enum XCOM_PARCAN_DEVICECONFIG_MODE {
     XCOM_PARCAN_DEVICECONFIG_MODE_NONE      = 0,          /**< The mode disables the CAN device */
     XCOM_PARCAN_DEVICECONFIG_MODE_SIMPLECAN = 1,          /**< This mode enables the SimpleCAN protocol stack */
     XCOM_PARCAN_DEVICECONFIG_MODE_ARINC825  = 2,          /**< This mode is currently not implemented */
-    XCOM_PARCAN_DEVICECONFIG_MODE_VRUCAN    = 3           /**< This mode enables the VRU-CAN protocol stack */
+    XCOM_PARCAN_DEVICECONFIG_MODE_VRUCAN    = 3,          /**< This mode enables the VRU-CAN protocol stack */
+    XCOM_PARCAN_DEVICECONFIG_MODE_CANAERO   = 4,          /**< This mode enables the CANaero protocol stack */
+    XCOM_PARCAN_DEVICECONFIG_MODE_CANOPEN   = 5           /**< This mode enables the CANopen protocol stack */
 };
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -4760,48 +5155,66 @@ typedef struct XCOM_STRUCT_PACK {
  * #name: XCOMParCAN_SIMPLECAN
  */
 typedef struct {
-    uint32_t AngularRateCompensated : 1;    /**<  */
-    uint32_t AccelCompensated : 1;          /**<  */
-    uint32_t AccelCorrected : 1;            /**<  */
-    uint32_t Attitude : 1;                  /**<  */
-    uint32_t VelocityEast : 1;              /**<  */
-    uint32_t VelocityNorth : 1;             /**<  */
-    uint32_t VelocityUp : 1;                /**<  */
-    uint32_t Longitude : 1;                 /**<  */
-    uint32_t Latitude : 1;                  /**<  */
-    uint32_t Altitude : 1;                  /**<  */
-    uint32_t AttitudeStdDev : 1;            /**<  */
-    uint32_t VelocityStdDev : 1;            /**<  */
-    uint32_t PositionStdDev : 1;            /**<  */
-    uint32_t UtcData : 1;                   /**<  */
-    uint32_t ImuStatus : 1;                 /**<  */
-    uint32_t SystemStatus : 1;              /**<  */
-    uint32_t PPS : 1;                       /**<  */
-    uint32_t VelocityBodyX : 1;             /**<  */
-    uint32_t VelocityBodyY : 1;             /**<  */
-    uint32_t VelocityBodyZ : 1;             /**<  */
-    uint32_t Temperature : 1;               /**<  */
-    uint32_t SideslipAngle : 1;             /**<  */
-    uint32_t PPS2 : 1;                      /**<  */
-    uint32_t CourseOverGround : 1;          /**<  */
-    uint32_t InversePathRadius : 1;         /**<  */
-    uint32_t OutputFrame : 1;               /**<  */
-    uint32_t reserved : 6;                  /**<  */
+    uint32_t AngularRateCompensated : 1; /**<  */
+    uint32_t AccelCompensated       : 1; /**<  */
+    uint32_t AccelCorrected         : 1; /**<  */
+    uint32_t Attitude               : 1; /**<  */
+    uint32_t VelocityEast           : 1; /**<  */
+    uint32_t VelocityNorth          : 1; /**<  */
+    uint32_t VelocityUp             : 1; /**<  */
+    uint32_t Longitude              : 1; /**<  */
+    uint32_t Latitude               : 1; /**<  */
+    uint32_t Altitude               : 1; /**<  */
+    uint32_t AttitudeStdDev         : 1; /**<  */
+    uint32_t VelocityStdDev         : 1; /**<  */
+    uint32_t PositionStdDev         : 1; /**<  */
+    uint32_t UtcData                : 1; /**<  */
+    uint32_t ImuStatus              : 1; /**<  */
+    uint32_t SystemStatus           : 1; /**<  */
+    uint32_t PPS                    : 1; /**<  */
+    uint32_t VelocityBodyX          : 1; /**<  */
+    uint32_t VelocityBodyY          : 1; /**<  */
+    uint32_t VelocityBodyZ          : 1; /**<  */
+    uint32_t Temperature            : 1; /**<  */
+    uint32_t SideslipAngle          : 1; /**<  */
+    uint32_t PPS2                   : 1; /**<  */
+    uint32_t CourseOverGround       : 1; /**<  */
+    uint32_t InversePathRadius      : 1; /**<  */
+    uint32_t OutputFrame            : 1; /**<  */
+    uint32_t AngularRateCalibrated  : 1; /**<  */
+    uint32_t AngularRateCorrected   : 1; /**<  */
+    uint32_t AccelCalibrated        : 1; /**<  */
+    uint32_t GnssLongitude          : 1; /**<  */
+    uint32_t GnssLatitude           : 1; /**<  */
+    uint32_t GnssAltitude           : 1; /**<  */
 } ParCAN_SIMPLECAN_TxMaskBitType;
 typedef union {
   uint32_t value;
   ParCAN_SIMPLECAN_TxMaskBitType bits;
 } ParCAN_SIMPLECAN_TxMaskType;
+typedef struct {
+    uint8_t GnssVelocity           : 1; /**<  */
+    uint8_t GnssPositionStdDev     : 1; /**<  */
+    uint8_t GnssVelocityStdDev     : 1; /**<  */
+    uint8_t GnssInformation        : 1; /**<  */
+    uint8_t AosAoA                 : 1; /**<  */
+    uint8_t PPS3                   : 1; /**<  */
+    uint8_t reserved               : 2; /**<  */
+} ParCAN_SIMPLECAN_TxMaskBitExtType;
+typedef union {
+    uint8_t value;
+    ParCAN_SIMPLECAN_TxMaskBitExtType bits;
+} ParCAN_SIMPLECAN_TxMaskExtType;
 typedef struct XCOM_STRUCT_PACK {
-    XCOMHeader header;          /**< XCOM header */
-    XCOMParHeader param_header; /**< XCOM parameter header */
-    ParCAN_SIMPLECAN_TxMaskType tx_mask;  /**< Activation mask */
-    uint32_t divider;           /**< Output divider */
-    uint32_t base_id;           /**< CAN base ID */
-    uint8_t source;             /**< Source selection */
-    uint8_t use_extended_id;    /**< Set when extended identifier should be used */
-    uint8_t device_idx;         /**< CAN device index */
-    uint8_t reserved;           /**< Reserved for further use */
+    XCOMHeader header;                          /**< XCOM header */
+    XCOMParHeader param_header;                 /**< XCOM parameter header */
+    ParCAN_SIMPLECAN_TxMaskType tx_mask;        /**< Activation mask */
+    uint32_t divider;                           /**< Output divider */
+    uint32_t base_id;                           /**< CAN base ID */
+    uint8_t source;                             /**< Source selection */
+    uint8_t use_extended_id;                    /**< Set when extended identifier should be used */
+    uint8_t device_idx;                         /**< CAN device index */
+    ParCAN_SIMPLECAN_TxMaskExtType tx_mask2;    /**< RExtended activation mask */
     XCOMFooter footer;
 } XCOMParCAN_SIMPLECAN;
 /**
@@ -5014,8 +5427,8 @@ typedef struct XCOM_STRUCT_PACK {
 #define PAREKF_VMP_ALLCHANNELS        0xFF
 #define PAREKF_VMP_MASK_POSITION      0x0001
 #define PAREKF_VMP_MASK_VELOCITY      0x0002
-#define PAREKF_VMP_MASK_SPECIFICFORCE 0x0004
-#define PAREKF_VMP_MASK_USE_DOMG      0x0008
+#define PAREKF_VMP_MASK_SPECIFICFORCE 0x0004 /**< Acceleration, without DOMG (angular acc) */
+#define PAREKF_VMP_MASK_USE_DOMG      0x0008 /**< requires PAREKF_VMP_MASK_SPECIFICFORCE */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;                  /**< XCOM header */
     union {
@@ -5028,7 +5441,7 @@ typedef struct XCOM_STRUCT_PACK {
         };
     };
     float leverarm[3]; /**< Distance between enclosure reference point and virtual measurement point in x-, y-, and z-direction in [m] */
-    uint16_t mask;     /**< Activation mask (see PAREKF_VMP_* in appendix) */
+    uint16_t mask;     /**< Activation mask (see PAREKF_VMP_MASK_* in appendix) */
     uint16_t cut_off;  /**< This parameter specifies the cutoff frequency in [Hz]  of the first order lowpass, which is used to
                             filter ω for  the transformation. Due to the noise, the derivative of ω  will not be used in the
                             acceleration transformation. */
@@ -5565,6 +5978,20 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParEKF_AUTOHEIGHT;
 /**
+ * This parameter configures the automatic realignment
+ * #domain: public
+ * #scope: read and write
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                      /**< XCOM header */
+    XCOMParHeader param_header;             /**< XCOM parameter header */
+    uint8_t extpos_enable;                  /**< Enable/disable automatic realignment based on ext. position updates */
+    uint8_t extpos_reserved[3];             /**< Reserved for further use */
+    uint32_t extpos_max_outliers;           /**< Number of consecutive outliers (ext. position) */
+    uint8_t reserved[32];                   /**< Reserved for further use */
+    XCOMFooter footer;
+} XCOMParEKF_AUTOREALIGN;
+/**
  * This parameter configures the automatic ZUPT request feature.
  * #domain: public
  * #scope: read and write
@@ -5903,10 +6330,25 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParEKF_IMUCONFIG2;
 /**
+ * This parameter is used to configure the local frame output
+ * #domain: public
+ * #scope: read and write
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;          /**< XCOM header */
+    XCOMParHeader param_header; /**< XCOM parameter header */
+    uint8_t gnss_only;          /**< 0: Use INS solution; 1: Use GNSS solution */
+    uint8_t ignore_gnss_la;     /**< 0: Enable compensation of GNSS lever arms; 1: Disable compensation of GNSS lever arms */
+    uint8_t reserved[2];        /**< Reserved for further use */
+    double origin[3];           /**< Origin of the local frame (latitude [rad], longitude [rad] and altitude [m]) */
+    double r_enu_to_local[9];   /**< Rotation matrix from local ENU navigation frame to custom local frame, column-wise */
+    XCOMFooter footer;
+} XCOMParEKF_LOCALFRAME;
+/**
  * This parameter defines the calibration time for the Zero Velocity Update mechanism. The ZUPT calibration mechanism can be triggered via
  * the ZUPTCALIBRATION command.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -5918,8 +6360,8 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter contains the realignment condition bit mask. Setting an entry to ’1’ enables a condition in the automatic realignment
  * state machine. Per default, the realignment state machine is inactive and the the mask equals ’0’.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParEKF_RECOVERY
  */
 #define EKF_RECOVERY_MASK_ACCEL 0x00000001 /**< Accelerometer overrange */
@@ -5930,9 +6372,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParEKF_RECOVERY;
 /**
- * This parameter configures the frozen heading updates. Frozen heading updates are used during standstill to minimize the heading drift
- * #scope: read and write
+ * This parameter configures the frozen heading updates. Frozen heading updates are used during standstill to minimize the heading drift.
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -5947,8 +6389,8 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter configures the frozen position updates.
  * Frozen position updates are used during standstill to minimize the position drift
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -5962,8 +6404,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParEKF_FPUPD;
 /**
  * This parameter configures the operation mode of the slew module.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParEKF_SLEWMODE
  */
 #define EKF_SLEWMODE_DEFAULT  0 /**< Enable default mode */
@@ -5976,8 +6418,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParEKF_SLEWMODE;
 /**
  * @deprecated
- * #scope: read and write
  * #domain: deprecated
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -5987,8 +6429,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParEKF_ALIGNZUPTSTDDEV;
 /**
  * @deprecated
- * #scope: read and write
  * #domain: deprecated
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -5999,8 +6441,8 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter contains the standard deviation of the stored position and heading. These are used in stored position/heading alignment.
  * Per default, the standard deviations are not used.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParEKF_STOREDVALSTDDEV
  */
 typedef struct XCOM_STRUCT_PACK {
@@ -6015,8 +6457,8 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter is intended to prevent an initial backward moving being used for odometer aiding when the vehicle is
  * moving. Per default, this feature is deactivated.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParEKF_ODOREVDETECT
  */
 typedef struct XCOM_STRUCT_PACK {
@@ -6029,8 +6471,8 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter enables/disables the pseudo position. If enabled and the position has not yet been initialized, the stored
  * position is used for output via XCOM. Per default, this feature is deactivated.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParEKF_PSEUDOPOS
  */
 typedef struct XCOM_STRUCT_PACK {
@@ -6041,8 +6483,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParEKF_PSEUDOPOS;
 /**
  * This parameter defines the position output frame of the INSSOL message.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParDAT_POS
  */
 enum XCOM_PARDAT_POS_PosMode {
@@ -6063,8 +6505,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParDAT_POS;
 /**
  * This parameter defines the velocity output frame of the INSSOL message.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParDAT_VEL
  */
 enum XCOM_PARDAT_VEL_Mode {
@@ -6081,8 +6523,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParDAT_VEL;
 /**
  * This parameter defines the kind of inertial data of the INSSOL message.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParDAT_IMU
  */
 enum XCOM_PARDAT_IMU_Mode {
@@ -6100,8 +6542,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParDAT_IMU;
 /**
  * This parameter defines the content of the SYSSTAT message.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParDAT_SYSSTAT
  */
 #define PARDAT_SYSSTAT_MASK_IMU          0x00000001 /**< IMU status information */
@@ -6123,8 +6565,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParDAT_SYSSTAT;
 /**
  * This parameter configures the output reference frame.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParDAT_REFFRAME
  */
 #define PARDAT_REFFRAME_WGS84       0       /**< Reference frame is WGS84 */
@@ -6137,9 +6579,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParDAT_REFFRAME;
 /**
- * This parameter configures the network interface
- * #scope: read and write
+ * This parameter configures the network interface.
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6155,10 +6597,10 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_NETCONFIG;
 /**
- * This parameter configures the internal XCOM log list
+ * This parameter configures the internal XCOM log list.
  * @deprecated
- * #scope: read and write
  * #domain: deprecated
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6171,8 +6613,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParXCOM_LOGLIST;
 /**
  * This parameter configures the internal XCOM log list.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParXCOM_LOGLIST2
  */
 typedef struct XCOM_STRUCT_PACK {
@@ -6198,8 +6640,8 @@ typedef struct XCOM_STRUCT_PACK {
 /**
  * This parameter contains the interface configuration of the available serial ports. The number of serial ports may vary depending on the
  * hardware platform.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name:XCOMParXCOM_INTERFACE
  */
 #define PARXCOM_INTERFACE_MODE_NONE             0 /**< Serial port disabled */
@@ -6236,8 +6678,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParXCOM_AUTOSTART;
 /**
  * This parameter configures the internal Ntrip client.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParXCOM_NTRIP
  */
 #define PARXCOM_NTRIP_STRINGLENGTH  128
@@ -6256,8 +6698,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParXCOM_NTRIP;
 /**
  * This parameter configures the internal Ntrip client.
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParXCOM_NTRIPV2
  */
 #define PARXCOM_NTRIPV2_MODE_STANDARD             0 /**< Ntrip version 2 (version 1 as fallback) */
@@ -6278,9 +6720,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_NTRIPV2;
 /**
- * This parameters enables the internal system recorder and configures the loglist automatically
- * #scope: read and write
+ * This parameters enables the internal system recorder and configures the loglist automatically.
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6291,9 +6733,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_POSTPROC;
 /**
- * This parameter configures UDP output
- * #scope: read and write
+ * This parameter configures UDP output.
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6308,8 +6750,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParXCOM_UDPCONFIG;
 /**
  * This parameter is read-only and requests version information of the installed plugins.
- * #scope: read only
  * #domain: public
+ * #scope: read only
  * #name: XCOMParXCOM_PLUGINVERSION
  */
 #define PARXCOM_PLUGINVERSION_MAX_VERSION_LEN     128                                            /**< Max. length of version string */
@@ -6321,9 +6763,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_PLUGINVERSION;
 /**
- * This parameter configures the *.dump file processing
- * #scope: read and write
+ * This parameter configures the *.dump file processing.
  * #domain: hidden
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6332,9 +6774,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_DUMPENABLE;
 /**
- * This parameter configures the XCOM migrator module
- * #scope: read and write
+ * This parameter configures the XCOM migrator module.
  * #domain: hidden
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;
@@ -6343,10 +6785,10 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_MIGRATOR;
 /**
- * This parameter configures the TCP keep alive timeout
+ * This parameter configures the TCP keep alive timeout.
  * @deprecated
- * #scope: read and write
  * #domain: hidden
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6358,10 +6800,10 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_TCPKEEPAL;
 /**
- * This parameter configures the internal CAN gateway
+ * This parameter configures the internal CAN gateway.
  * @deprecated
- * #scope: read and write
  * #domain: hidden
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6376,9 +6818,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_CANGATEWAY;
 /**
- * This parameter configures the default (fallback) ip address
- * #scope: read and write
+ * This parameter configures the default (fallback) ip address.
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6387,9 +6829,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_DEFAULTIP;
 /**
- * This parameter is used to configure the ABD protocol version
- * #scope: read and write
+ * This parameter is used to configure the ABD protocol version.
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6429,9 +6871,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;
 } XCOMParXCOM_CLIENT;
 /**
- * This parameter configures the serial ports
- * #scope: read and write
+ * This parameter configures the serial ports.
  * #domain: public
+ * #scope: read and write
  */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;          /**< XCOM header */
@@ -6442,6 +6884,10 @@ typedef struct XCOM_STRUCT_PACK {
     uint32_t baud_rate;         /**< Serial port baud rate */
     XCOMFooter footer;
 } XCOMParXCOM_SERIALPORT;
+/**
+ * #domain: public
+ * #scope: read and write
+ */
 typedef struct XCOM_STRUCT_PACK {
     XCOMHeader header;
     XCOMParHeader param_header; /**< XCOM parameter header */
@@ -6450,25 +6896,10 @@ typedef struct XCOM_STRUCT_PACK {
     uint8_t high_speed;
     XCOMFooter footer;
 } XCOMParARINC429_CONFIG;
-typedef struct XCOM_STRUCT_PACK {
-    XCOMHeader header;
-    union {
-        XCOMParHeader param_header;
-        struct {
-            uint16_t param_id;
-            uint8_t ppt_divider;
-            uint8_t is_request;
-        };
-    };
-    uint32_t mode;
-    uint32_t mask;
-    uint32_t matrix_row;
-    XCOMFooter footer;
-} XCOMParIO_SYNCOUT;
 /**
- * This parameter configures the synchronization output module
- * #scope: read and write
+ * This parameter configures the synchronization output module.
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParIO_SYNCOUT2
  */
 #define XCOM_SYNCOUT2_MODULE_OFF                        0   /**< Disable output synchronization module */
@@ -6493,9 +6924,9 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMFooter footer;                      /**< XCOM footer */
 } XCOMParIO_SYNCOUT2;
 /**
- * This parameter configures the synchronization input module
- * #scope: read and write
+ * This parameter configures the synchronization input module.
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParIO_SYNCIN
  */
 #define XCOM_SYNCIN_MODULE_OFF                          0   /**< Disable input synchronization module */
@@ -6512,8 +6943,8 @@ typedef struct XCOM_STRUCT_PACK {
 } XCOMParIO_SYNCIN;
 /**
  * This parameter is only applicable to the iPST system and configures pin multiplexing (odometer vs. can-bus).
- * #scope: read and write
  * #domain: public
+ * #scope: read and write
  * #name: XCOMParIO_IPST_PINMODE
  */
 #define XCOM_IPST_PINMODE_ODOMETER  0   /**< Select odometer pins */

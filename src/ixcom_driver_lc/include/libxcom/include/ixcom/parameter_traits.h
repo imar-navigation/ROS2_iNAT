@@ -123,6 +123,14 @@ struct ParameterTraits<XCOMParSYS_USBCONFIG> {
     static constexpr uint16_t Id = XCOMPAR_PARSYS_USBCONFIG;
 };
 template<>
+struct ParameterTraits<XCOMParSYS_CONFIGHASH> {
+    static constexpr uint16_t Id = XCOMPAR_PARSYS_CONFIGHASH;
+};
+template<>
+struct ParameterTraits<XCOMParSYS_REVISION> {
+    static constexpr uint16_t Id = XCOMPAR_PARSYS_REVISION;
+};
+template<>
 struct ParameterTraits<XCOMParIMU_MISALIGN> {
     static constexpr uint16_t Id = XCOMPAR_PARIMU_MISALIGN;
 };
@@ -233,6 +241,10 @@ struct ParameterTraits<XCOMParMADC_LEVERARM> {
 template<>
 struct ParameterTraits<XCOMParMADC_LOWPASS> {
     static constexpr uint16_t Id = XCOMPAR_MADC_LOWPASS;
+};
+template<>
+struct ParameterTraits<XCOMParMADC_ADC10> {
+    static constexpr uint16_t Id = XCOMPAR_MADC_ADC10;
 };
 template<>
 struct ParameterTraits<XCOMParREC_CONFIG> {
@@ -475,6 +487,10 @@ struct ParameterTraits<XCOMParEKF_AUTOHEIGHT> {
     static constexpr uint16_t Id = XCOMPAR_PAREKF_AUTOHEIGHT;
 };
 template<>
+struct ParameterTraits<XCOMParEKF_AUTOREALIGN> {
+    static constexpr uint16_t Id = XCOMPAR_PAREKF_AUTOREALIGN;
+};
+template<>
 struct ParameterTraits<XCOMParEKF_ZUPTREQUEST> {
     static constexpr uint16_t Id = XCOMPAR_PAREKF_ZUPTREQUEST;
 };
@@ -493,6 +509,10 @@ struct ParameterTraits<XCOMParEKF_EXTAIDREFFRAME> {
 template<>
 struct ParameterTraits<XCOMParEKF_IMUCONFIG2> {
     static constexpr uint16_t Id = XCOMPAR_PAREKF_IMUCONFIG2;
+};
+template<>
+struct ParameterTraits<XCOMParEKF_LOCALFRAME> {
+    static constexpr uint16_t Id = XCOMPAR_PAREKF_LOCALFRAME;
 };
 template<>
 struct ParameterTraits<XCOMParDAT_POS> {
@@ -721,10 +741,6 @@ struct ParameterTraits<XCOMParARINC825_OBDII> {
 template<>
 struct ParameterTraits<XCOMParARINC429_CONFIG> {
     static constexpr uint16_t Id = XCOMPAR_PARARINC429_CONFIG;
-};
-template<>
-struct ParameterTraits<XCOMParIO_SYNCOUT> {
-    static constexpr uint16_t Id = XCOMPAR_PARIO_SYNCOUT;
 };
 template<>
 struct ParameterTraits<XCOMParIO_SYNCOUT2> {

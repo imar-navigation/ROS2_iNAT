@@ -323,6 +323,14 @@ struct MessageTraits<XCOMmsg_EXTMAGNETOMETER> {
     static constexpr uint8_t Id = XCOM_MSGID_EXTMAGNETOMETER;
 };
 template<>
+struct MessageTraits<XCOMmsg_EXTAIRSPEED> {
+    static constexpr uint8_t Id = XCOM_MSGID_EXTAIRSPEED;
+};
+template<>
+struct MessageTraits<XCOMmsg_EXTVEHICLESPEED> {
+    static constexpr uint8_t Id = XCOM_MSGID_EXTVEHICLESPEED;
+};
+template<>
 struct MessageTraits<XCOMmsg_SYNCCOUNTER> {
     static constexpr uint8_t Id = XCOM_MSGID_SYNCCOUNTER;
 };
@@ -345,5 +353,25 @@ struct MessageTraits<XCOMmsg_IPVAS> {
 template<>
 struct MessageTraits<XCOMmsg_POSAVE> {
     static constexpr uint8_t Id = XCOM_MSGID_POSAVE;
+};
+template<>
+struct MessageTraits<XCOMmsg_LOCALFRAME> {
+    static constexpr uint8_t Id = XCOM_MSGID_LOCALFRAME;
+};
+template<>
+struct MessageTraits<XCOMmsg_PVACOVECEF> {
+    static constexpr uint8_t Id = XCOM_MSGID_PVACOVECEF;
+};
+template<>
+struct MessageTraits<XCOMmsg_PVACOVNED> {
+    static constexpr uint8_t Id = XCOM_MSGID_PVACOVNED;
+};
+template<>
+struct MessageTraits<XCOMmsg_CANOPENSTATUS> {
+    static constexpr uint8_t Id = XCOM_MSGID_CANOPENSTATUS;
+};
+template<>
+struct MessageTraits<XCOMmsg_CANOPENSTATUSFULL> {
+    static constexpr uint8_t Id = XCOM_MSGID_CANOPENSTATUSFULL;
 };
 #endif

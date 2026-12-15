@@ -40,10 +40,14 @@ enum PluginIDs {
     XCOM_PLUGINID_PIXHAWK       = 16, /**< Pixhawk plugin id */
     XCOM_PLUGINID_MSU           = 17, /**< Mobile Surveying Unit (MSU) plugin id */
     XCOM_PLUGINID_TEMPSTAB_FEEDFORWDATA  = 18, /**< TEMPSTAB feed-forward control message ID (XCOMmsg_FeedforwardCtrlData)*/
+    XCOM_PLUGIN_ID_TAWAN_CMDS   = 19, /**< TaWAN-Commands plugin id */
     XCOM_PLUGINID_DBXDBOUT  = 20, /**< Rail DBX-DB plugin message containing output data */
     XCOM_PLUGINID_DBXDBIN   = 21, /**< Rail DBX-DB plugin parameter to provide input data */
     XCOM_PLUGINID_DBXDBCONF = 22, /**< Rail DBX-DB plugin parameter to modify plugin configuration */
-    XCOM_PLUGINID_ATTHEMODATA = 31, /**< iATTHEMO plugin id */
+    XCOM_PLUGINID_PEGASUS_DIFF = 30, /**< PEGASUS_DIFF plugin message */
+    XCOM_PLUGINID_ATTHEMODATA = 31,  /**< iATTHEMO plugin id */
+    XCOM_PLUGINID_ODO_VEH_CONF = 32, /**< Odometer Vehicle Configurator (DND) */
+    XCOM_PLUGINID_EUROBALISE = 40, /**< Eurobalise (SmartRail) plugin id */
     XCOM_PLUGINID_GREENLIGHT_LOCAL         = 0x70, /**< Oebb-Verschub: GREENLIGHTLOCAL message as plugin data */
     XCOM_PLUGINID_GREENLIGHT_SMARTPHONE    = 0x71, /**< Oebb-Verschub: GREENLIGHTSMARTPHONE message as plugin data */
     XCOM_PLUGINID_GREENLIGHT_ALARM         = 114,  /**< Oebb-Verschub: Parameter to trigger alarm or get last alarm triggered */
@@ -525,18 +529,25 @@ typedef struct XCOM_STRUCT_PACK {
 */
 enum class PEGASUS_MSG_ID : uint16_t {
     CMD_ALIGN                  = 0,
+    CMD_SET_REFERENCE          = 1,
+    CMD_DIFF_SYNC              = 10,
     PAR_QUAT                   = 100,
     PAR_EARTHRATE              = 101,
     PAR_MIN_ALIGNTIME          = 102,
     PAR_MAX_DEV_EARTHRATE      = 103,
     PAR_SHAFT_MISALIGNMENT     = 104,
     PAR_USE_SHAFT_MISALIGNMENT = 105,
+    PAR_OUTPUT_RATE            = 106,
+    PAR_FILTER                 = 107,
+    PAR_DIFF_USE_WIRE          = 200,
+    PAR_DIFF_MISALIGNMENT      = 201,
+    PAR_DIFF_REFERENCE_FRAME   = 202,
     NOT_USED                   = 0xFFFF
 };
 typedef struct XCOM_STRUCT_PACK {
     PEGASUS_MSG_ID msg_id;
     uint16_t reserved;
-} XCOMPegausHeader;
+} XCOMPegasusHeader;
 struct XCOMPegasusStatusType {
     uint32_t alignment                 : 1; /** 1 = Alignment running */
     uint32_t in_motion                 : 1; /** 1 = Motion detected */
@@ -544,15 +555,17 @@ struct XCOMPegasusStatusType {
     uint32_t min_align_time_reached    : 1; /** 1 = alignment_time > XCOMParPEGASUS_ParMinAligntime */
     uint32_t earthrate_error           : 1; /** 1 = Deviation of determined earth rotation rate > XCOMParPEGASUS_ParMaxDevEarthRate */
     uint32_t shaft_misalignment_active : 1; /** 1 = XCOMParPEGASUS_ParShaftMisalignment active */
-    uint32_t res                       : 26;
+    uint32_t shaft_as_poi_active       : 1; /** 1 = XCOMParPEGASUS_ParShaftMisalignment use as POI active */
+    uint32_t temp_reference_set        : 1; /** 1 = Temporary Reference Orientation has been set */ 
+    uint32_t res                       : 24;
 };
 typedef struct XCOM_STRUCT_PACK {
     double quat[4];               /**< Relative orientation to initial orientation as quaternion */
     double phi[3];                /**< Accumulated angle increments per axis, i.e. not redundant to the quaternion [rad, rad, rad] */
     float std_azi;                /**< Estimated azimuth/yaw standard deviation TBD */
     float std_tilt;               /**< Estimated tilt standard deviation TBD*/
-    float time_since_align;       /**< Duration since alignmnet finished [s] */
-    float alignment_time;         /**< Duration since alignmnet started [s] */
+    float time_since_align;       /**< Duration since alignment finished [s] */
+    float alignment_time;         /**< Duration since alignment started [s] */
     XCOMPegasusStatusType status; /**< PEGASUS Status Bits */
     double gps_time;              /**< GPS/System Time depending on configuration [s] */
     double absolute_rpy[3];       /**< Absolute orientation as Euler Angles [rad, rad, rad] */
@@ -564,6 +577,32 @@ typedef struct XCOM_STRUCT_PACK {
     XCOMmsg_PEGASUSLOG_payload log;
     XCOMFooter footer;
 } XCOMmsg_PEGASUSLOG;
+struct XCOMPegasusDiffStatusType {
+    uint32_t synced                 : 1; /** 1 = systems have been synced */
+    uint32_t needs_resync           : 1; /** 1 = system needs resync */
+    uint32_t is_master              : 1; /** 1 = system is master  */
+    uint32_t has_remote_update      : 1; /** 1 = quat_remote vector is valid */
+    uint32_t radio_mode             : 1; /** 1 = radio mode active */
+    uint32_t cable_mode             : 1; /** 1 = cable mode active */
+    uint32_t has_remote_connection  : 1; /** 1 = system receives remote data */
+    uint32_t remote_timeout         : 1; /** 1 = remote data timeout */
+    uint32_t reserved               : 24;
+};
+typedef struct XCOM_STRUCT_PACK {
+    double gps_time;
+    double quat_self[4];   /**< Own relative orientation to initial orientation as quaternion */
+    double quat_remote[4]; /**< Remote relative orientation to initial orientation as quaternion */
+    float time_since_init; /**< Duration since initialization [s] */
+    uint32_t reserved1;
+    uint32_t reserved2;
+    XCOMPegasusDiffStatusType diff_status; /**< PEGASUSDIFF Status Bits */
+} XCOMmsg_PEGASUSDIFF_payload;
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;
+    XCOMPluginDataHeader plugin_header;
+    XCOMmsg_PEGASUSDIFF_payload log;
+    XCOMFooter footer;
+} XCOMmsg_PEGASUSDIFF;
 /**
  * End of iPEGASUS specific content.
  */
@@ -687,6 +726,44 @@ typedef struct XCOM_STRUCT_PACK {
     uint16_t status_interval;    /**< time passed in [ms] from last input message until status is completely evaluated (not only changes) */
     XCOMFooter footer;
 } XCOMParDBXDB_CONF;
+typedef struct {
+    uint32_t TELEGRAM_INVALID : 1;  /**< No valid telegram decoded during attention high */
+    uint32_t TELEGRAM_SHORT   : 1;  /**< Short telegram decoded */
+    uint32_t TELEGRAM_LONG    : 1;  /**< Long telegram decoded */
+    uint32_t TELEGRAM_TIMEOUT : 1;  /**< Timeout during attention phase (3s) - currently not used */
+    uint32_t LOOKUP_ERROR     : 1;  /**< Failed resolving balise id in lookup table */
+    uint32_t reserved         : 27; /**< Reserved for further use */
+} XCOMEurobaliseStatusBits;
+typedef union {
+    XCOMEurobaliseStatusBits bits;
+    uint32_t value;
+} XCOMEurobaliseStatusType;
+#define XCOMMSG_PLUGIN_EUROBALISE_TELEGRAM_SHORT_LEN    27
+#define XCOMMSG_PLUGIN_EUROBALISE_TELEGRAM_LONG_LEN    104
+#define XCOMMSG_PLUGIN_EUROBALISE_TELEGRAM_BUFFER_SIZE 128
+/**
+ * Plugin Eurobalise Message.
+ */
+typedef struct XCOM_STRUCT_PACK {
+    XCOMHeader header;                   /**< XCOM header */
+    XCOMPluginDataHeader plugin_header;  /**< Plugin header */
+    XCOMEurobaliseStatusType status;     /**< Eurobalise status register */
+    uint8_t n_pig;                       /**< Eurobalise Identification - Position in Group */
+    uint16_t nid_c;                      /**< Eurobalise Identification - Country Code */
+    uint16_t nid_bg;                     /**< Eurobalise Identification - Balise Group */
+    double position_balise[3];           /**< Eurobalise position from the lookup table (longitude [rad], latitude [rad], altitude [m]) */
+    uint32_t ticks_attention;            /**< FPGA ticks [25 ns] until attention detection since last PPS */
+    uint32_t ticks_decoded;              /**< FPGA ticks [25 ns] until decoded/transmitted since attention detection */
+    uint8_t telegram_data[XCOMMSG_PLUGIN_EUROBALISE_TELEGRAM_BUFFER_SIZE];
+                                         /**< Buffer containing complete decoded telegram. Actual length of payload depends on the telegram
+                                              type identified by the status field:
+                                                TELEGRAM_SHORT set: XCOMMSG_PLUGIN_EUROBALISE_TELEGRAM_SHORT_LEN
+                                                TELEGRAM_LONG set:  XCOMMSG_PLUGIN_EUROBALISE_TELEGRAM_LONG_LEN
+                                                Both unset:         0 */
+    double gps_time_ins;                 /**< GPS time of week [s] the INS processed the FPGA frame */
+    uint32_t reserved[8];                /**< Reserved for further use */
+    XCOMFooter footer;
+} XCOMmsg_Eurobalise;
 #endif
 #endif  //PLUGIN_H
 #endif

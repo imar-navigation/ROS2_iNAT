@@ -147,9 +147,9 @@ public:
     XCOMCmd_EXTAID_VELBODY get_xcomcmd_extaid_vel_body(const double& timestamp, uint16_t timemode, const std::array<double, 3>& vel,
                                                        const std::array<double, 3>& vel_stddev, const std::array<double, 3>& leverarm,
                                                        const std::array<double, 3>& leverarm_stddev);
-    XCOMCmd_EXTAID_V_AIR get_xcomcmd_extaid_airspeed(const double& timestamp, uint16_t timemode, const std::array<double, 3>& vel,
-                                                     const std::array<double, 3>& vel_stddev, const std::array<double, 3>& leverarm,
-                                                     const std::array<double, 3>& leverarm_stddev);
+    XCOMCmd_EXTAID_AIRSPEED get_xcomcmd_extaid_airspeed(const double& timestamp, uint16_t timemode, const double& airspeed,
+                                                        const double& airspeed_stddev, const std::array<double, 3>& leverarm,
+                                                        const std::array<double, 3>& leverarm_stddev);
     XCOMCmd_EXTAID_HEIGHT get_xcomcmd_extaid_height(const double& timestamp, uint16_t timemode, const double& height,
                                                     const double& height_stddev);
     XCOMCmd_EXTAID_HEIGHT2 get_xcomcmd_extaid_height_2(const double& timestamp, uint16_t timemode, const double& height,
@@ -160,6 +160,8 @@ public:
                                                        const std::array<double, 3>& leverarm_stddev);
     XCOMCmd_EXTAID_MAGFIELD get_xcomcmd_extaid_mag_field(const double& timestamp, uint16_t timemode, const std::array<double, 3>& mag_field,
                                                          const std::array<double, 3>& mag_field_stddev);
+    XCOMCmd_EXTAID_VEHICLESPEED get_xcomcmd_extaid_vehicle_speed(const double& timestamp, uint16_t timemode, const double& speed,
+                                                                 const double& speed_stddev);
     // XCOM parameter
     template<typename ParamType>
     ParamType get_generic_param() {
