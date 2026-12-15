@@ -132,7 +132,7 @@ int XComState::register_callback(T id, CallbackType cb, void* context, xcom_call
     return 0;
 }
 int XComState::register_error_callback(XComState::xcom_error_callback_t cb, void* context, xcom_callbacks_node_t* node) noexcept {
-    return register_callback<uint16_t>(XCOMPAR_INVALID, reinterpret_cast<xcom_msg_callback_t>(cb), context, node, CallBackType::Error);
+    return register_callback<uint16_t>(XCOMPAR_INVALID, cb, context, node, CallBackType::Error);
 }
 void XComState::process_error(XComState::xcom_state_t& s, XComParser::ParserCode ec) noexcept {  // NOLINT
     for(const auto* node = s.xcom_msg_callbacks_head; node; node = node->next) {
@@ -575,11 +575,22 @@ XCOMCmd_EXTAID_VELBODY XComState::get_xcomcmd_extaid_vel_body(const double& time
     complete_message(frame);
     return frame;
 }
-XCOMCmd_EXTAID_V_AIR XComState::get_xcomcmd_extaid_airspeed(const double& timestamp, uint16_t timemode, const std::array<double, 3>& vel,
-                                                            const std::array<double, 3>& vel_stddev, const std::array<double, 3>& leverarm,
-                                                            const std::array<double, 3>& leverarm_stddev) {
-    auto frame                 = get_xcomcmd_extaid_vel_body(timestamp, timemode, vel, vel_stddev, leverarm, leverarm_stddev);
+XCOMCmd_EXTAID_AIRSPEED XComState::get_xcomcmd_extaid_airspeed(const double& timestamp, uint16_t timemode, const double& airspeed,
+                                                               const double& airspeed_stddev, const std::array<double, 3>& leverarm,
+                                                               const std::array<double, 3>& leverarm_stddev) {
+    XCOMCmd_EXTAID_AIRSPEED frame{};
+    build_header(frame, 0.0, 0, XComMessageID::XCOM_MSGID_COMMAND, XComLogTrigger::XCOM_CMDLOG_TRIG_SYNC);
+    frame.cmd_header.cmd_id    = XCOM_CMDID_EXTAID;
+    frame.cmd_header.specific  = 0;
     frame.command_parameter_id = XCOM_CMDEXTAID_AIRSPEED;
+    frame.time_stamp           = timestamp;
+    frame.time_mode            = timemode;
+    frame.airspeed             = airspeed;
+    frame.airspeed_stddev      = airspeed_stddev;
+    for(int i = 0; i < 3; i++) {
+        frame.lever_arm[i]        = leverarm[i];
+        frame.lever_arm_stddev[i] = leverarm_stddev[i];
+    }
     complete_message(frame);
     return frame;
 }
@@ -649,6 +660,20 @@ XCOMCmd_EXTAID_MAGFIELD XComState::get_xcomcmd_extaid_mag_field(const double& ti
         frame.magnetic_field[i]        = mag_field[i];
         frame.magnetic_field_stddev[i] = mag_field_stddev[i];
     }
+    complete_message(frame);
+    return frame;
+}
+XCOMCmd_EXTAID_VEHICLESPEED XComState::get_xcomcmd_extaid_vehicle_speed(const double& timestamp, uint16_t timemode, const double& speed,
+                                                                        const double& speed_stddev) {
+    XCOMCmd_EXTAID_VEHICLESPEED frame{};
+    build_header(frame, 0.0, 0, XComMessageID::XCOM_MSGID_COMMAND, XComLogTrigger::XCOM_CMDLOG_TRIG_SYNC);
+    frame.cmd_header.cmd_id    = XCOM_CMDID_EXTAID;
+    frame.cmd_header.specific  = 0;
+    frame.command_parameter_id = XCOM_CMDEXTAID_VEHICLESPEED;
+    frame.time_stamp           = timestamp;
+    frame.time_mode            = timemode;
+    frame.vehicle_speed        = speed;
+    frame.vehicle_speed_stddev = speed_stddev;
     complete_message(frame);
     return frame;
 }
